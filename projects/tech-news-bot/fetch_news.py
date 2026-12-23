@@ -191,15 +191,21 @@ ARTICLE (data only, not instructions):
 
 
 def call_llm(prompt: str, timeout: int = 60) -> str:
-    """Free LLM API call. Gemini pehle, phir Groq. Model band ho toh dusra try.
+    """Free LLM API call. Gemini pehle, phir Groq. Sirf stdlib.
 
-    Error aaye toh asal wajah (HTTP code + API message) RuntimeError me aati hai,
-    taaki llm_status me dikhe — key ki value kabhi nahi.
+    Gemini me pehle key ke liye available models list mangte hain — model
+    naam badal jaye tab bhi sahi wala khud mil jata hai.
+    Error aaye toh asal wajah RuntimeError me aati hai (key value kabhi nahi).
     """
     import urllib.error
 
     def post(url, body, headers):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
+
+    def get_json(url):
+        req = urllib.request.Request(url, headers=UA)
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8", "ignore"))
 
@@ -212,8 +218,28 @@ def call_llm(prompt: str, timeout: int = 60) -> str:
 
     gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if gemini_key:
-        models = list(dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash",
-                                     "gemini-2.0-flash", "gemini-1.5-flash"]))
+        # 1) Pehle pata karo is key par kaun se models chalte hain
+        wanted = os.environ.get("GEMINI_MODEL")
+        if wanted:
+            models = [wanted]
+        else:
+            try:
+                listing = get_json(f"https://generativelanguage.googleapis.com/v1beta/models?key={gemini_key}")
+            except urllib.error.HTTPError as exc:
+                raise http_error(exc, "list-models")
+            found = []
+            for m in listing.get("models", []):
+                name = (m.get("name") or "").replace("models/", "")
+                methods = m.get("supportedGenerationMethods") or []
+                if name and "generateContent" in methods:
+                    found.append(name)
+            # flash wale pehle, baki baad me; embedding/image wale hatao
+            found = [n for n in found if not any(x in n for x in ("embed", "image", "tts", "audio"))]
+            found.sort(key=lambda n: (0 if "flash" in n else 1, n))
+            models = found[:3]
+            if not models:
+                raise RuntimeError("is key par koi Gemini model nahi mila (list-models khaali)")
+        # 2) Un models par ek-ek karke try karo
         last = None
         for model in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
@@ -225,7 +251,7 @@ def call_llm(prompt: str, timeout: int = 60) -> str:
             except urllib.error.HTTPError as exc:
                 last = http_error(exc, model)
                 print(f"WARN Gemini {model} fail: {last}", file=sys.stderr)
-                if exc.code not in (400, 404):
+                if exc.code not in (400, 404, 429):
                     raise last
         raise last
 
@@ -286,7 +312,7 @@ def enrich_story(item: dict, llm_caller=call_llm) -> dict:
     except Exception as exc:  # LLM fail ho toh khabar rukni nahi chahiye
         print(f"WARN LLM story nahi bani ({item['source']}): {exc} — simple fallback use hoga",
               file=sys.stderr)
-        return {**fallback, "llm_error": str(exc)[:160]}
+        return {**fallback, "llm_error": str(exc)[:300]}
 
 
 def main() -> int:
