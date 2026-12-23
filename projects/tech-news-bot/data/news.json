@@ -1,75 +1,139 @@
 {
-  "generated_at": "2026-12-23T22:12:48.942429+00:00",
-  "note": "Real RSS khabar, simple lines me. Key mili lekin LLM jawab nahi de paya.",
-  "llm_status": "llm-failed: HTTP 404 model=gemini-1.5-flash: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"models/gemini-1.5-flash is not found for API version v1beta, or is not supporte",
+  "generated_at": "2026-12-23T22:14:02.877668+00:00",
+  "note": "Real khabar, LLM kahani style me (Phase 3). Facts asli article se hi liye gaye.",
+  "llm_status": "llm-ok",
   "stories": [
     {
-      "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+      "title": "A Big Watch Company Has a Data Problem",
       "source": "BleepingComputer",
       "category": "cyber",
       "link": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/",
       "published": "Wed, 23 Dec 2026 15:56:29 -0500",
       "lines": [
-        "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]"
+        "Casio is a famous company that sells watches and electronics.",
+        "A different company that helps Casio was attacked by hackers (bad people who break into computers).",
+        "This breach (a mistake that lets information out) affected more than one million people.",
+        "The hackers saw names and email addresses, but they did not get credit card numbers.",
+        "Casio says people should be careful when they see strange emails."
       ],
-      "seekh": "",
-      "words": [],
-      "mode": "rss"
+      "seekh": "Be careful with your personal information online.",
+      "words": [
+        {
+          "word": "breach",
+          "meaning": "a mistake where private information is stolen or shown to others"
+        },
+        {
+          "word": "hackers",
+          "meaning": "people who use computers to break into systems and steal things"
+        }
+      ],
+      "mode": "llm"
     },
     {
-      "title": "Anthropic Says Open-Source Maintainers Patched 21,337 Flaws Found by Its AI Scanner",
+      "title": "A Smart AI Tool Helps Fix Many Computer Problems",
       "source": "The Hacker News",
       "category": "cyber",
       "link": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
       "published": "Thu, 24 Dec 2026 01:06:16 +0530",
       "lines": [
-        "Anthropic on Tuesday released an updated version of its OSS Scanner tool, stating open-source maintainers fixed 21,337 vulnerabilities reported using the opt-in vulnerability…",
-        "In total, OSS Scanner is estimated to have sent 85,077 vulnerability reports as of December 15, 2026.",
-        "Across all patches, the median time to fix was 6.6 days across all"
+        "A clever AI tool is helping people fix computer code.",
+        "Anthropic says their scanner found many flaws [mistakes] in software.",
+        "People who look after the software fixed 21,337 of these mistakes.",
+        "The AI also wrote fixes that had fewer new bugs than human ones.",
+        "This helps keep computers safe from bad attackers very quickly."
       ],
-      "seekh": "",
-      "words": [],
-      "mode": "rss"
+      "seekh": "AI can help humans find and fix mistakes to keep us safe.",
+      "words": [
+        {
+          "word": "flaws",
+          "meaning": "small mistakes or broken parts"
+        },
+        {
+          "word": "patched",
+          "meaning": "fixed or repaired a computer problem"
+        }
+      ],
+      "mode": "llm"
     },
     {
-      "title": "Tesla delivers its first Cybercab to a private customer",
+      "title": "A Robot Car with No Steering Wheel Arrives in Texas",
       "source": "TechCrunch",
       "category": "tech",
       "link": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
       "published": "Wed, 23 Dec 2026 19:27:01 +0000",
       "lines": [
-        "The delivery marks the company's first sale of its two-seater robotaxi that lacks a steering wheel or pedals to a private customer, despite an ongoing federal investigation into…"
+        "A car with no steering wheel just arrived at a man's home.",
+        "Tesla delivered the first Cybercab to Matt Holm in Austin, Texas.",
+        "This car has only two seats and no pedals [parts you push with your feet].",
+        "It uses cameras and special software to drive all by itself.",
+        "The car costs $29,990 but can only drive in a few cities.",
+        "This is the first time a private customer has bought this robotaxi."
       ],
-      "seekh": "",
-      "words": [],
-      "mode": "rss"
+      "seekh": "Technology is changing how we travel in cities.",
+      "words": [
+        {
+          "word": "pedals",
+          "meaning": "parts of a car you push with your feet to move or stop (pairon se dabane wala hi"
+        },
+        {
+          "word": "private",
+          "meaning": "belonging to one person and not the public (nijji)"
+        }
+      ],
+      "mode": "llm"
     },
     {
-      "title": "SpaceX says it deliberately slowed Starlink in Ukraine ‘to prevent misuse’",
+      "title": "SpaceX Slows Down Internet To Stop Flying Robots",
       "source": "The Verge",
       "category": "gadget",
       "link": "https://www.theverge.com/news/1062395/spacex-starlink-ukraine-slowdown",
       "published": "2026-12-23T16:40:44-05:00",
       "lines": [
-        "Without providing answers about whether it was Elon Musk, who tweeted that \"Truth is the first casualty in war,\" or Donald Trump who made the call to change how Starlink worked in…",
-        "Its post explains the commercial […]"
+        "SpaceX gives special internet to Ukraine using satellites [machines in space].",
+        "In October, the company made the internet speed much slower on purpose.",
+        "They found that drones [flying robots] were using the internet to fight.",
+        "SpaceX said their contract [legal agreement] was only for use on land and sea.",
+        "They limited the speed to 80 miles per hour to stop the drones.",
+        "This matters because it shows how technology can be controlled during war."
       ],
-      "seekh": "",
-      "words": [],
-      "mode": "rss"
+      "seekh": "Rules for using technology are very important during hard times.",
+      "words": [
+        {
+          "word": "Deliberately",
+          "meaning": "Doing something on purpose or jaan-boojhkar"
+        },
+        {
+          "word": "Misuse",
+          "meaning": "Using something in the wrong way or galat istemal"
+        }
+      ],
+      "mode": "llm"
     },
     {
-      "title": "Australian agencies pause online services over holidays to thwart hackers",
+      "title": "Australia Pauses Government Websites to Stop Hackers",
       "source": "BleepingComputer",
       "category": "cyber",
       "link": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers/",
       "published": "Wed, 23 Dec 2026 15:19:22 -0500",
       "lines": [
-        "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]"
+        "Australia is turning off some government websites for a long holiday break.",
+        "These offices will pause (stop for a short time) their services from December 23 until January 4.",
+        "Many hackers try to attack websites when workers are away on vacation.",
+        "There is no attack yet, but the government wants to thwart (stop) any bad plans.",
+        "This safety step helps keep everyone's data safe during the holidays."
       ],
-      "seekh": "",
-      "words": [],
-      "mode": "rss"
+      "seekh": "It is smart to be safe before a problem happens.",
+      "words": [
+        {
+          "word": "Thwart",
+          "meaning": "to stop someone from doing something (rokna)"
+        },
+        {
+          "word": "Precaution",
+          "meaning": "something you do to stay safe"
+        }
+      ],
+      "mode": "llm"
     }
   ]
 }
