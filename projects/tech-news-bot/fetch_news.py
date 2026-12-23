@@ -36,6 +36,12 @@ FEEDS = [
     ("InnovationAus", "https://innovationaus.com/feed/", "ai", "au"),
     ("iTnews Australia", "https://www.itnews.com.au/rss.xml", "cyber", "au"),
     ("RNZ Technology", "https://www.rnz.co.nz/news/technology.rss", "ai", "nz"),
+    # Official NZ cyber alerts. CERT NZ advisories are published on the
+    # same alerts pages now, so these two feeds cover both agencies.
+    ("NCSC NZ Alerts", "https://www.ncsc.govt.nz/news/category/cyber-security-alerts/rss", "cyber", "nz"),
+    ("NCSC NZ Advisories", "https://www.ncsc.govt.nz/news/category/security-advisories/rss", "cyber", "nz"),
+    # Official Australian cyber alerts.
+    ("ACSC Australia", "https://www.cyber.gov.au/rss/alerts", "cyber", "au"),
 ]
 
 UA = {"User-Agent": "Mozilla/5.0 (TechNewsBot Phase2; +https://github.com/achla26/auto-ai)"}
