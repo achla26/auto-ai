@@ -33,8 +33,8 @@ jobs:
           python3 test_story.py
       - name: Real news RSS se lao + LLM kahani (key ho toh)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY || secrets.GEMINI_KEY || secrets.API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.GROQ_KEY }}
         run: python3 fetch_news.py --limit 5
       - name: news.json commit karo (change ho to hi)
         run: |

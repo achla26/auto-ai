@@ -41,6 +41,6 @@ assert ok["mode"] == "llm" and ok["title"] == "Raat 2 baje darwaza khula", ok
 
 # 6) Key ho lekin LLM fail kare toh fallback, rukna nahi
 bad = enrich_story(ITEM, llm_caller=lambda p: (_ for _ in ()).throw(RuntimeError("down")))
-assert bad["mode"] == "rss" and bad["lines"], bad
+assert bad["mode"] == "rss" and bad["lines"] and "down" in bad["llm_error"], bad
 
 print("test PASS: prompt, JSON parse, bina-key fallback, LLM fail fallback — sab thik hai")

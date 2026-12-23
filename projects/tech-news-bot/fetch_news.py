@@ -246,17 +246,17 @@ def enrich_story(item: dict, llm_caller=call_llm) -> dict:
     """Ek khabar -> kahani dict. LLM ho toh mazedaar story, warna simple fallback."""
     fallback = {"title": item["title"],
                 "lines": short_lines(item["summary"]) or short_lines(item["title"]),
-                "seekh": "", "words": [], "mode": "rss"}
+                "seekh": "", "words": [], "mode": "rss", "llm_error": ""}
     if not has_llm_key():
         return fallback
     try:
         article = fetch_article_text(item["link"]) or clean_text(item["summary"])
         parsed = parse_story_json(llm_caller(build_prompt(item, article)), item["title"])
-        return {**parsed, "mode": "llm"}
+        return {**parsed, "mode": "llm", "llm_error": ""}
     except Exception as exc:  # LLM fail ho toh khabar rukni nahi chahiye
         print(f"WARN LLM story nahi bani ({item['source']}): {exc} — simple fallback use hoga",
               file=sys.stderr)
-        return fallback
+        return {**fallback, "llm_error": str(exc)[:160]}
 
 
 def main() -> int:
@@ -302,11 +302,20 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if any(s["mode"] == "llm" for s in stories):
         note = "Real khabar, LLM kahani style me (Phase 3). Facts asli article se hi liye gaye."
+        llm_status = "llm-ok"
+    elif not has_llm_key():
+        note = "Real RSS khabar, simple lines me. LLM key nahi mili — GitHub Secret GEMINI_API_KEY naam se dalo."
+        llm_status = "no-key"
     else:
-        note = "Real RSS khabar, simple lines me. LLM key abhi nahi lagi — story wala style baaki hai."
+        first_err = next((s.get("llm_error", "") for s in stories if s.get("llm_error")), "")
+        note = "Real RSS khabar, simple lines me. Key mili lekin LLM jawab nahi de paya."
+        llm_status = f"llm-failed: {first_err}" if first_err else "llm-failed"
+    for s in stories:  # andar wala error bahar nahi bhejna, sirf upar status me
+        s.pop("llm_error", None)
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "note": note,
+        "llm_status": llm_status,
         "stories": stories,
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
