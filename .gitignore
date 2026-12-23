@@ -1,0 +1,42 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Node ---
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.output/
+.turbo/
+coverage/
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Ruby / PHP / Go / Rust / misc build output ---
+.bundle/
+vendor/bundle/
+target/
+out/
+bin-debug/
