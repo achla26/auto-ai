@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T23:22:33.027240+00:00",
+  "generated_at": "2026-12-23T23:25:42.809917+00:00",
   "note": "Real news in LLM story style (Phase 3). Facts are taken only from the original article.",
   "llm_status": "llm-ok",
   "feeds_ok": {
@@ -7,40 +7,71 @@
     "The Hacker News": 50,
     "The Register Security": 50,
     "TechCrunch AI": 20,
-    "MIT Technology Review AI": 10
+    "MIT Technology Review AI": 10,
+    "SecurityBrief NZ": 10,
+    "SecurityBrief Australia": 10
   },
   "feeds_failed": {
     "VentureBeat AI": "HTTP Error 429: Too Many Requests",
     "InnovationAus": "HTTP Error 403: Forbidden",
-    "iTnews Australia": "HTTP Error 404: Not Found",
-    "RNZ Technology": "unbound prefix: line 445, column 19521",
     "NCSC NZ Alerts": "HTTP Error 403: Forbidden",
     "ACSC Australia": "The read operation timed out"
   },
   "stories": [
     {
-      "title": "Australia Turns Off Computers to Stay Safe During the Holidays",
+      "title": "Why Bosses Do Not Trust People to Stop Online Tricks",
+      "source": "SecurityBrief NZ",
+      "category": "cyber",
+      "region": "NZ",
+      "link": "https://securitybrief.co.nz/story/most-security-leaders-ditch-human-defence-against-phishing",
+      "published": "Thu, 24 Dec 2026 06:30:00 +1300",
+      "lines": [
+        "Bosses think it is too hard for people to stop every fake email.",
+        "A new report says only 5% of leaders trust human eyes the most.",
+        "Many workers skip safety rules because the rules are too slow.",
+        "Now, bosses want to use more technology (smart tools) to keep files safe.",
+        "This is because AI (smart computers) makes fake messages look very real."
+      ],
+      "lesson": "It is hard to spot every trick, so we need smart tools to help us.",
+      "words": [
+        {
+          "word": "Phishing",
+          "meaning": "sending fake emails to trick people and steal information"
+        },
+        {
+          "word": "Primary",
+          "meaning": "the most important or the main one"
+        }
+      ],
+      "mode": "llm"
+    },
+    {
+      "title": "Australian Government Websites Take a Holiday Break",
       "source": "BleepingComputer",
       "category": "cyber",
       "region": "AU",
       "link": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers/",
       "published": "Wed, 23 Dec 2026 15:19:22 -0500",
       "lines": [
-        "Many Australian government offices are turning off their websites for the holidays.",
-        "They want to stop hackers [bad people who break into computers] from stealing information.",
-        "The offices will be closed from late December until January 4.",
-        "There is no attack right now, but the government wants to be very safe.",
-        "It is harder to watch the computers when workers are away with their families."
+        "Some government groups in Australia are turning off their websites for the holidays.",
+        "They will close these online systems from late December until early January.",
+        "This plan helps stop hackers (people who try to break into computers) while staff are away.",
+        "The agencies say there are no bad attacks happening right now.",
+        "They are just being very careful to keep information safe during Christmas."
       ],
-      "lesson": "It is better to be safe than sorry when using computers.",
+      "lesson": "It is smart to be safe before a problem happens.",
       "words": [
         {
-          "word": "Hackers",
-          "meaning": "people who try to break into computer systems to do bad things"
+          "word": "hackers",
+          "meaning": "people who use computers to steal or break things"
         },
         {
-          "word": "Agencies",
-          "meaning": "special groups that are part of the government"
+          "word": "agencies",
+          "meaning": "groups that do special work for the government"
+        },
+        {
+          "word": "pause",
+          "meaning": "to stop something for a short time"
         }
       ],
       "mode": "llm"
@@ -74,49 +105,32 @@
       "mode": "rss"
     },
     {
-      "title": "A Smart AI Helper Finds Thousands of Computer Bugs",
+      "title": "A Smart Computer Tool Fixes Thousands of Flaws",
       "source": "The Hacker News",
       "category": "cyber",
       "region": "",
       "link": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
       "published": "Thu, 24 Dec 2026 01:06:16 +0530",
       "lines": [
-        "A smart computer tool called Claude is finding hidden mistakes in software.",
-        "The company Anthropic used this tool to scan many free code projects.",
-        "The people in charge fixed 21,337 flaws [mistakes] that the AI found.",
-        "These AI fixes were often very good and did not cause new problems.",
-        "This helps keep our computers safe from people who want to steal information."
+        "A smart computer tool is helping people fix thousands of mistakes in software.",
+        "This tool from Anthropic scans code to find flaws (weak spots).",
+        "People used the tool to fix 21,337 problems in their projects.",
+        "The tool even suggested how to fix the mistakes very quickly.",
+        "Most of the AI fixes worked better than the fixes made by humans.",
+        "This helps keep our computer programs safe and strong."
       ],
-      "lesson": "Using smart tools helps us find and fix mistakes quickly.",
+      "lesson": "AI can help humans find and fix mistakes faster.",
       "words": [
         {
-          "word": "patched",
-          "meaning": "fixed a problem in a computer program"
-        },
-        {
           "word": "flaws",
-          "meaning": "mistakes or broken parts in something"
+          "meaning": "weak spots or mistakes in something"
         },
         {
-          "word": "maintainers",
-          "meaning": "people who look after and take care of a project"
+          "word": "patched",
+          "meaning": "fixed a hole or a problem"
         }
       ],
       "mode": "llm"
-    },
-    {
-      "title": "Inside Anthropic, AI agents run the show and humans try to catch up",
-      "source": "TechCrunch AI",
-      "category": "ai",
-      "region": "",
-      "link": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-      "published": "Wed, 23 Dec 2026 18:51:10 +0000",
-      "lines": [
-        "Anthropic, the first publicly traded AI company, is operated by tens of thousands of agents while humans struggle to catch up, according to employees and two new reports from…"
-      ],
-      "lesson": "",
-      "words": [],
-      "mode": "rss"
     }
   ]
 }
