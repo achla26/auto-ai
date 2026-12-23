@@ -484,6 +484,8 @@ def main() -> int:
     args = ap.parse_args()
 
     by_feed: list[list[dict]] = []
+    feeds_ok: dict[str, int] = {}
+    feeds_failed: dict[str, str] = {}
     for source, url, category, region in FEEDS:
         try:
             items = (fetch_ncsc_alerts(url, source, category, region)
@@ -496,9 +498,11 @@ def main() -> int:
             items.sort(key=lambda x: parse_published(x["published"]) or datetime.min.replace(tzinfo=timezone.utc),
                        reverse=True)
             by_feed.append(items[:4])
+            feeds_ok[source] = len(items)
             print(f"OK  {source}: {len(items)} news items fetched")
         except Exception as exc:  # If one feed is down, the rest keep going
             by_feed.append([])
+            feeds_failed[source] = str(exc)[:160]
             print(f"FAIL {source}: {exc}", file=sys.stderr)
 
     stories_raw = pick_daily(by_feed, args.limit)
@@ -541,6 +545,8 @@ def main() -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "note": note,
         "llm_status": llm_status,
+        "feeds_ok": feeds_ok,
+        "feeds_failed": feeds_failed,
         "stories": stories,
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
