@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-23T22:02:55.420363+00:00",
-  "note": "Real RSS khabar, simple lines me. LLM key abhi nahi lagi — story wala style baaki hai.",
+  "generated_at": "2026-12-23T22:03:56.939976+00:00",
+  "note": "Real RSS khabar, simple lines me. LLM key nahi mili — GitHub Secret GEMINI_API_KEY naam se dalo.",
+  "llm_status": "no-key",
   "stories": [
     {
       "title": "Casio says Yotpo breach exposed 1.35 million customer records",
