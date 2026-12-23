@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline test — internet nahi chahiye. Nalao: python3 test_fetch_news.py"""
+"""Offline test — no internet needed. Run: python3 test_fetch_news.py"""
 import sys
 from pathlib import Path
 
@@ -22,4 +22,4 @@ assert items[0]["title"] == "Hackers stole & passwords", items[0]
 assert clean_text("<p>hi</p>  there") == "hi there"
 assert short_lines("One line here. Second line here is long enough to read.")[0].startswith("One line")
 assert len(pick_balanced([items[:1], items[1:]], 5)) == 2
-print("test PASS: parser, cleaning, balanced pick — sab thik hai")
+print("test PASS: parser, cleaning, balanced pick — all good")

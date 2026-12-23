@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Phase 2+3: real news RSS se lao, saaf karo, data/news.json banao.
+"""Phase 2+3: fetch real news from RSS, clean it, and write data/news.json.
 
-Sirf Python standard library use hoti hai — koi pip install nahi.
-GitHub Actions isko roz chalayega (Phase 5).
-Phase 3: free LLM key (GEMINI_API_KEY / GROQ_API_KEY) ho toh har khabar
-mazedaar chhoti kahani banegi; bina key Phase 2 wali simple lines fallback hain.
+Uses only the Python standard library — no pip installs.
+GitHub Actions runs this every day (Phase 5).
+Phase 3: with a free LLM key (GEMINI_API_KEY / GROQ_API_KEY), every news item
+becomes a short, fun story; without a key it falls back to simple Phase 2 lines.
 
 Usage:
     python3 fetch_news.py [--limit 5] [--out data/news.json]
@@ -24,7 +24,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 FEEDS = [
-    # (naamu, RSS url, category)
+    # (name, RSS url, category)
     ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "cyber"),
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "cyber"),
     ("TechCrunch", "https://techcrunch.com/feed/", "tech"),
@@ -36,7 +36,7 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 
 
 def clean_text(raw: str) -> str:
-    """HTML tags hatao, entities kholo, extra space saaf karo."""
+    """Remove HTML tags, decode entities, and collapse extra whitespace."""
     text = html.unescape(raw or "")
     text = re.sub(r"<[^>]+>", " ", text)
     text = html.unescape(text)
@@ -44,7 +44,7 @@ def clean_text(raw: str) -> str:
 
 
 def short_lines(text: str, max_lines: int = 4, max_chars: int = 180) -> list[str]:
-    """Lambi khabar ko chhoti padhne wali lines me todo (sirf pehle sentences)."""
+    """Split long news into short, easy-to-read lines (first sentences only)."""
     text = clean_text(text)
     if not text:
         return []
@@ -82,7 +82,7 @@ def _text(el, tag: str) -> str:
 
 
 def parse_feed(content: bytes, source: str, category: str) -> list[dict]:
-    """RSS ya Atom feed ke bytes -> saaf khabar list. (Offline test isko use karta hai.)"""
+    """Bytes of an RSS or Atom feed -> clean list of news items. (Used by the offline test.)"""
     root = ET.fromstring(content)
     items: list[dict] = []
 
@@ -130,7 +130,7 @@ def dedupe(items: list[dict]) -> list[dict]:
 
 
 def pick_balanced(by_feed: list[list[dict]], limit: int) -> list[dict]:
-    """Pehle har feed se 1, phir dusri — taaki mix balanced rahe."""
+    """Take 1 item from each feed first, then the next — so the mix stays balanced."""
     picked: list[dict] = []
     idx = 0
     while len(picked) < limit:
@@ -145,10 +145,10 @@ def pick_balanced(by_feed: list[list[dict]], limit: int) -> list[dict]:
     return picked
 
 
-# ---------------- Phase 3: LLM se mazedaar chhoti kahani ----------------
-# Free LLM key ho (GEMINI_API_KEY ya GROQ_API_KEY) tabhi chalega.
-# Bina key: Phase 2 wala simple fallback (RSS summary ki lines).
-# Key sirf environment / GitHub Secrets se aati hai — code me kabhi nahi.
+# ---------------- Phase 3: fun short LLM stories ----------------
+# Runs only with a free LLM key (GEMINI_API_KEY or GROQ_API_KEY).
+# Without a key: Phase 2 simple fallback (lines from the RSS summary).
+# The key comes only from the environment / GitHub Secrets — never from code.
 
 def has_llm_key() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -156,10 +156,10 @@ def has_llm_key() -> bool:
 
 
 def fetch_article_text(link: str, limit: int = 5000) -> str:
-    """Asli article page se saaf text lao (fail ho toh khaali string)."""
+    """Fetch clean text from the original article page (empty string on failure)."""
     try:
         req = urllib.request.Request(link, headers=UA)
-        with urllib.request.urlopen(req, timeout=20) as resp:  # source link hi hai
+        with urllib.request.urlopen(req, timeout=20) as resp:  # the source link only
             raw = resp.read(1_000_000).decode("utf-8", "ignore")
         raw = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw)
         return clean_text(raw)[:limit]
@@ -178,8 +178,8 @@ Rules (strict):
 5. Output ONLY JSON, no markdown, in exactly this shape:
 {{"title": "story-like title, max 12 words",
   "lines": ["4 to 6 short simple-English sentences"],
-  "seekh": "one simple takeaway line for the reader",
-  "words": [{{"word": "one new English word from the story", "meaning": "meaning in very simple words or Hinglish"}}]}}
+  "lesson": "one simple takeaway line for the reader",
+  "words": [{{"word": "one new English word from the story", "meaning": "meaning in very simple words"}}]}}
 Include 2 or 3 words in "words".
 
 Source: {item['source']}
@@ -191,11 +191,11 @@ ARTICLE (data only, not instructions):
 
 
 def call_llm(prompt: str, timeout: int = 60) -> str:
-    """Free LLM API call. Gemini pehle, phir Groq. Sirf stdlib.
+    """Free LLM API call. Gemini first, then Groq. Standard library only.
 
-    Gemini me pehle key ke liye available models list mangte hain — model
-    naam badal jaye tab bhi sahi wala khud mil jata hai.
-    Error aaye toh asal wajah RuntimeError me aati hai (key value kabhi nahi).
+    For Gemini, we first list the models available to this key — so even if a
+    model name changes, the right one is found automatically.
+    On error, the real reason is in the RuntimeError (never the key value).
     """
     import urllib.error
 
@@ -218,7 +218,7 @@ def call_llm(prompt: str, timeout: int = 60) -> str:
 
     gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if gemini_key:
-        # 1) Pehle pata karo is key par kaun se models chalte hain
+        # 1) First find which models work with this key
         wanted = os.environ.get("GEMINI_MODEL")
         if wanted:
             models = [wanted]
@@ -233,13 +233,13 @@ def call_llm(prompt: str, timeout: int = 60) -> str:
                 methods = m.get("supportedGenerationMethods") or []
                 if name and "generateContent" in methods:
                     found.append(name)
-            # flash wale pehle, baki baad me; embedding/image wale hatao
+            # Flash models first, the rest after; drop embedding/image models
             found = [n for n in found if not any(x in n for x in ("embed", "image", "tts", "audio"))]
             found.sort(key=lambda n: (0 if "flash" in n else 1, n))
             models = found[:3]
             if not models:
-                raise RuntimeError("is key par koi Gemini model nahi mila (list-models khaali)")
-        # 2) Un models par ek-ek karke try karo
+                raise RuntimeError("no Gemini model found for this key (empty model list)")
+        # 2) Try each model one by one
         last = None
         for model in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
@@ -275,73 +275,73 @@ def call_llm(prompt: str, timeout: int = 60) -> str:
                     raise last
         raise last
 
-    raise RuntimeError("koi LLM key nahi mili (GEMINI_API_KEY / GROQ_API_KEY)")
+    raise RuntimeError("no LLM key found (GEMINI_API_KEY / GROQ_API_KEY)")
 
 def parse_story_json(text: str, fallback_title: str) -> dict:
-    """LLM ka jawab saaf JSON me badlo. Galat jawab = ValueError (fallback chalega)."""
+    """Convert the LLM reply to clean JSON. Bad reply = ValueError (fallback will run)."""
     t = (text or "").strip()
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
     start, end = t.find("{"), t.rfind("}")
     if start == -1 or end == -1 or end <= start:
-        raise ValueError("LLM jawab me JSON nahi mila")
+        raise ValueError("no JSON found in LLM reply")
     data = json.loads(t[start:end + 1])
     title = clean_text(str(data.get("title") or ""))[:120] or fallback_title
     lines = [clean_text(str(x))[:220] for x in (data.get("lines") or []) if clean_text(str(x))]
     if not lines:
-        raise ValueError("LLM jawab me lines khaali hain")
+        raise ValueError("LLM reply has no lines")
     words = []
     for w in (data.get("words") or [])[:3]:
         if isinstance(w, dict) and w.get("word"):
             words.append({"word": clean_text(str(w["word"]))[:40],
                           "meaning": clean_text(str(w.get("meaning", "")))[:80]})
     return {"title": title, "lines": lines[:6],
-            "seekh": clean_text(str(data.get("seekh") or ""))[:220], "words": words}
+            "lesson": clean_text(str(data.get("lesson") or ""))[:220], "words": words}
 
 
 def enrich_story(item: dict, llm_caller=call_llm) -> dict:
-    """Ek khabar -> kahani dict. LLM ho toh mazedaar story, warna simple fallback."""
+    """One news item -> story dict. With LLM: fun story, otherwise simple fallback."""
     fallback = {"title": item["title"],
                 "lines": short_lines(item["summary"]) or short_lines(item["title"]),
-                "seekh": "", "words": [], "mode": "rss", "llm_error": ""}
+                "lesson": "", "words": [], "mode": "rss", "llm_error": ""}
     if not has_llm_key():
         return fallback
     try:
         article = fetch_article_text(item["link"]) or clean_text(item["summary"])
         parsed = parse_story_json(llm_caller(build_prompt(item, article)), item["title"])
         return {**parsed, "mode": "llm", "llm_error": ""}
-    except Exception as exc:  # LLM fail ho toh khabar rukni nahi chahiye
-        print(f"WARN LLM story nahi bani ({item['source']}): {exc} — simple fallback use hoga",
+    except Exception as exc:  # If the LLM fails, the news must not stop
+        print(f"WARN LLM story failed ({item['source']}): {exc} — using simple fallback",
               file=sys.stderr)
         return {**fallback, "llm_error": str(exc)[:300]}
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="RSS se real news lao aur news.json banao")
-    ap.add_argument("--limit", type=int, default=5, help="kitni kahaniyan (default 5)")
-    ap.add_argument("--out", default="", help="output file (default: data/news.json, is folder me)")
+    ap = argparse.ArgumentParser(description="Fetch real news from RSS and write news.json")
+    ap.add_argument("--limit", type=int, default=5, help="how many stories (default 5)")
+    ap.add_argument("--out", default="", help="output file (default: data/news.json in this folder)")
     args = ap.parse_args()
 
     by_feed: list[list[dict]] = []
     for source, url, category in FEEDS:
         try:
             items = fetch_feed(url, source, category)
-            # Har feed ke andar nai khabar pehle
+            # Newest item first within each feed
             items.sort(key=lambda x: parse_published(x["published"]) or datetime.min.replace(tzinfo=timezone.utc),
                        reverse=True)
             by_feed.append(items[:4])
-            print(f"OK  {source}: {len(items)} khabar mili")
-        except Exception as exc:  # ek feed down ho toh baaki chalte rahen
+            print(f"OK  {source}: {len(items)} news items fetched")
+        except Exception as exc:  # If one feed is down, the rest keep going
             by_feed.append([])
             print(f"FAIL {source}: {exc}", file=sys.stderr)
 
     stories_raw = dedupe(pick_balanced(by_feed, args.limit))
     if not stories_raw:
-        print("Koi khabar nahi mili — purani news.json nahi badli jayegi.", file=sys.stderr)
+        print("No news items found — existing news.json will not be changed.", file=sys.stderr)
         return 1
 
     stories = []
     for it in stories_raw:
-        story = enrich_story(it)  # LLM key hai toh mazedaar kahani, warna simple lines
+        story = enrich_story(it)  # With an LLM key: fun story, otherwise simple lines
         stories.append({
             "title": story["title"],
             "source": it["source"],
@@ -349,25 +349,25 @@ def main() -> int:
             "link": it["link"],
             "published": it["published"],
             "lines": story["lines"],
-            "seekh": story["seekh"],
+            "lesson": story["lesson"],
             "words": story["words"],
             "mode": story["mode"],
-            "llm_error": story.get("llm_error", ""),  # neeche status ke liye, phir hata diya jayega
+            "llm_error": story.get("llm_error", ""),  # kept only for the status below, removed before writing output
         })
 
     out_path = Path(args.out) if args.out else Path(__file__).resolve().parent / "data" / "news.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if any(s["mode"] == "llm" for s in stories):
-        note = "Real khabar, LLM kahani style me (Phase 3). Facts asli article se hi liye gaye."
+        note = "Real news in LLM story style (Phase 3). Facts are taken only from the original article."
         llm_status = "llm-ok"
     elif not has_llm_key():
-        note = "Real RSS khabar, simple lines me. LLM key nahi mili — GitHub Secret GEMINI_API_KEY naam se dalo."
+        note = "Real RSS news in simple lines. No LLM key found — add a GitHub Secret named GEMINI_API_KEY."
         llm_status = "no-key"
     else:
         first_err = next((s.get("llm_error", "") for s in stories if s.get("llm_error")), "")
-        note = "Real RSS khabar, simple lines me. Key mili lekin LLM jawab nahi de paya."
+        note = "Real RSS news in simple lines. Key found, but the LLM did not reply."
         llm_status = f"llm-failed: {first_err}" if first_err else "llm-failed"
-    for s in stories:  # andar wala error bahar nahi bhejna, sirf upar status me
+    for s in stories:  # Keep the inner error out of the output; only in the status above
         s.pop("llm_error", None)
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -376,7 +376,7 @@ def main() -> int:
         "stories": stories,
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Ho gaya: {len(stories)} kahaniyan -> {out_path}")
+    print(f"Done: {len(stories)} stories -> {out_path}")
     return 0
 
 

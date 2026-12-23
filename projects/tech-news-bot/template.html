@@ -19,7 +19,7 @@
   .tag { font-family:system-ui,sans-serif; font-size:13px; font-weight:800; letter-spacing:.04em; }
   .card h2 { margin:10px 0 12px; font-size:26px; line-height:1.25; }
   .card p { font-size:19px; line-height:1.55; margin:10px 0; }
-  .seekh { background:#ffe9a8; border-radius:14px; padding:12px 14px; font-family:system-ui,sans-serif; font-size:16px; line-height:1.45; margin-top:16px; }
+  .lesson { background:#ffe9a8; border-radius:14px; padding:12px 14px; font-family:system-ui,sans-serif; font-size:16px; line-height:1.45; margin-top:16px; }
   .words { font-family:system-ui,sans-serif; font-size:15px; margin-top:14px; color:#4d4638; }
   .words b { background:#e8f3ff; padding:2px 7px; border-radius:6px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; font-family:system-ui,sans-serif; }
@@ -36,11 +36,11 @@
 </style>
 </head>
 <body>
-<div class="note">👀 TEMPLATE PREVIEW — sirf design example hai, asal news/app nahi</div>
+<div class="note">👀 TEMPLATE PREVIEW — design example only, not real news or an app</div>
 
 <header>
   <h1>📖 Tech Kahani</h1>
-  <div class="sub">☀️ Good morning · Aaj ki 5 kahaniyan · sirf 5 minute</div>
+  <div class="sub">☀️ Good morning · Today's 5 stories · only 5 minutes</div>
 </header>
 
 <div class="chips">
@@ -52,14 +52,14 @@
 
 <main>
   <section class="card" data-cat="cyber">
-    <div class="tag">🛡️ CYBER · Kahani 1 · 1 min read</div>
-    <h2>Raat 2 Baje Darwaza Khula</h2>
-    <p>Socho, raat ke 2 baje hain. Ek hacker chupke se company ke computer me ghus gaya.</p>
-    <p>Usne hazaaron logo ke passwords chura liye.</p>
-    <p>Subah company boli — “Sorry, humare system me gadbad ho gayi.”</p>
-    <div class="seekh">🔑 <b>Seekh:</b> Apna password change karo. Har site pe same password mat rakho. 2-step login on karo.</div>
-    <div class="words">📚 Naye words: <b>stole</b> = chura liya · <b>break in</b> = andar ghusna</div>
-    <div class="simpler">😊 Even simpler: “Tumhaara password tumhaari <b>chaabi</b> hai. Kisi ne chaabi ki copy bana li. Toh ab taala badal do.”</div>
+    <div class="tag">🛡️ CYBER · Story 1 · 1 min read</div>
+    <h2>The Door Opened at 2 AM</h2>
+    <p>Imagine it is 2 in the morning. A hacker quietly breaks into a company computer.</p>
+    <p>He stole thousands of people's passwords.</p>
+    <p>In the morning the company said — “Sorry, something went wrong in our system.”</p>
+    <div class="lesson">🔑 <b>Lesson:</b> Change your password. Do not use the same password on every site. Turn on 2-step login.</div>
+    <div class="words">📚 New words: <b>stole</b> = took secretly · <b>break in</b> = get in without permission</div>
+    <div class="simpler">😊 Even simpler: “Your password is your house <b>key</b>. Someone made a copy of it. So now change the lock.”</div>
     <div class="row">
       <button onclick="this.closest('.card').querySelector('.simpler').style.display='block'">🔍 Even Simpler</button>
       <a href="#" onclick="return false">🔗 Full Story</a>
@@ -67,36 +67,36 @@
   </section>
 
   <section class="card" data-cat="ai">
-    <div class="tag">🤖 AI · Kahani 2 · 1 min read</div>
-    <h2>Robot Ne Painting Banayi 🎨</h2>
-    <p>Ek robot ne insaan ki tarah painting banani seekh li.</p>
-    <p>Ab woh photo dekh ke usi jaisi drawing bana deta hai.</p>
-    <div class="seekh">🔑 <b>Seekh:</b> AI ab sirf likhta nahi — design bhi banane laga hai.</div>
-    <div class="words">📚 Naye words: <b>create</b> = banana · <b>drawing</b> = tasveer</div>
-    <div class="row"><button onclick="this.closest('.card').querySelector('.simpler')?.remove(); alert('Template hai — asal kahani yahan aayegi.')">📖 Kahani Padho</button></div>
+    <div class="tag">🤖 AI · Story 2 · 1 min read</div>
+    <h2>Robot Made a Painting 🎨</h2>
+    <p>A robot learned to make paintings like a human.</p>
+    <p>Now it sees a photo and makes the same kind of drawing.</p>
+    <div class="lesson">🔑 <b>Lesson:</b> AI now makes designs too, not only words.</div>
+    <div class="words">📚 New words: <b>create</b> = make · <b>drawing</b> = picture</div>
+    <div class="row"><button onclick="this.closest('.card').querySelector('.simpler')?.remove(); alert('Template only — the real story will be here.')">📖 Read the story</button></div>
   </section>
 
   <section class="card" data-cat="gadget">
-    <div class="tag">📱 GADGETS · Kahani 3 · 1 min read</div>
-    <h2>Phone Ki Battery Ka Raaz 🔋</h2>
-    <p>Naya phone aaya hai jski battery 3 din chalti hai.</p>
-    <p>Secret? Badi battery nahi — smart software hai.</p>
-    <div class="seekh">🔑 <b>Seekh:</b> Phone khareedne se pehle battery test zaroor dekho.</div>
-    <div class="words">📚 Naye words: <b>secret</b> = raaz · <b>smart</b> = samajhdar</div>
-    <div class="row"><button onclick="alert('Template hai — asal kahani yahan aayegi.')">📖 Kahani Padho</button></div>
+    <div class="tag">📱 GADGETS · Story 3 · 1 min read</div>
+    <h2>The Secret of the Phone Battery 🔋</h2>
+    <p>A new phone has arrived whose battery lasts 3 days.</p>
+    <p>Secret? Not a big battery — smart software.</p>
+    <div class="lesson">🔑 <b>Lesson:</b> Always check a battery test before buying a phone.</div>
+    <div class="words">📚 New words: <b>secret</b> = hidden fact · <b>smart</b> = clever</div>
+    <div class="row"><button onclick="alert('Template only — the real story will be here.')">📖 Read the story</button></div>
   </section>
 </main>
 
 <div class="ask">
-  <b>💬 Kuch samajh nahi aaya?</b>
-  <form onsubmit="event.preventDefault(); document.getElementById('askmsg').textContent='👍 Template me bas itna hi — asal app me yahan simpler jawab aayega.'">
-    <input placeholder='Type karo: explain simpler'>
+  <b>💬 Something not clear?</b>
+  <form onsubmit="event.preventDefault(); document.getElementById('askmsg').textContent='👍 This is only the template — in the real app a simpler answer will come here.'">
+    <input placeholder='Type: explain simpler'>
     <button type="submit">➤</button>
   </form>
   <div id="askmsg"></div>
 </div>
 
-<footer>📖 Roz subah 5 kahani · 5 minute · no boring news</footer>
+<footer>📖 5 stories every morning · 5 minutes · no boring news</footer>
 
 <script>
   document.querySelectorAll('[data-filter]').forEach(btn => {
