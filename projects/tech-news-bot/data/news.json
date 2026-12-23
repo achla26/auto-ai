@@ -1,135 +1,148 @@
 {
-  "generated_at": "2026-12-23T22:14:02.877668+00:00",
-  "note": "Real khabar, LLM kahani style me (Phase 3). Facts asli article se hi liye gaye.",
+  "generated_at": "2026-12-23T23:05:06.259843+00:00",
+  "note": "Real news in LLM story style (Phase 3). Facts are taken only from the original article.",
   "llm_status": "llm-ok",
   "stories": [
     {
-      "title": "A Big Watch Company Has a Data Problem",
+      "title": "A Big Watch Company Has a Problem with Customer Secrets",
       "source": "BleepingComputer",
       "category": "cyber",
       "link": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/",
       "published": "Wed, 23 Dec 2026 15:56:29 -0500",
       "lines": [
-        "Casio is a famous company that sells watches and electronics.",
-        "A different company that helps Casio was attacked by hackers (bad people who break into computers).",
-        "This breach (a mistake that lets information out) affected more than one million people.",
-        "The hackers saw names and email addresses, but they did not get credit card numbers.",
-        "Casio says people should be careful when they see strange emails."
+        "Casio is a famous company that makes watches and electronics.",
+        "Another company called Yotpo helped Casio with its online shops.",
+        "Bad people broke into Yotpo and saw information for many customers.",
+        "They saw the names and phone numbers of 1.35 million people.",
+        "The bad people did not see any credit card numbers.",
+        "Now, customers must watch out for strange emails or texts."
       ],
-      "seekh": "Be careful with your personal information online.",
+      "lesson": "Be careful when you get messages from people you do not know.",
       "words": [
         {
-          "word": "breach",
-          "meaning": "a mistake where private information is stolen or shown to others"
+          "word": "Breach",
+          "meaning": "when bad people break into a computer to see secrets"
         },
         {
-          "word": "hackers",
-          "meaning": "people who use computers to break into systems and steal things"
+          "word": "Exposed",
+          "meaning": "when secret things are shown to other people"
+        },
+        {
+          "word": "Customer",
+          "meaning": "a person who buys things from a shop"
         }
       ],
       "mode": "llm"
     },
     {
-      "title": "A Smart AI Tool Helps Fix Many Computer Problems",
+      "title": "A Smart AI Tool Finds Over 20,000 Computer Flaws",
       "source": "The Hacker News",
       "category": "cyber",
       "link": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
       "published": "Thu, 24 Dec 2026 01:06:16 +0530",
       "lines": [
-        "A clever AI tool is helping people fix computer code.",
-        "Anthropic says their scanner found many flaws [mistakes] in software.",
-        "People who look after the software fixed 21,337 of these mistakes.",
-        "The AI also wrote fixes that had fewer new bugs than human ones.",
-        "This helps keep computers safe from bad attackers very quickly."
+        "A smart AI tool is helping to keep our computer programs safe.",
+        "Anthropic used a scanner to find 21,337 flaws [weak spots] in software.",
+        "Many people who care for this software fixed the problems quickly.",
+        "It took less than one week to fix most of the big mistakes.",
+        "The AI even suggested ways to fix the code without making new bugs.",
+        "This helps protect everyone from bad people who look for computer errors."
       ],
-      "seekh": "AI can help humans find and fix mistakes to keep us safe.",
+      "lesson": "AI can help humans find and fix computer problems faster.",
       "words": [
         {
           "word": "flaws",
-          "meaning": "small mistakes or broken parts"
+          "meaning": "small mistakes or weak parts in something"
         },
         {
-          "word": "patched",
-          "meaning": "fixed or repaired a computer problem"
+          "word": "scanner",
+          "meaning": "a tool that looks at something very carefully to find information"
+        },
+        {
+          "word": "maintainers",
+          "meaning": "people who look after and take care of a project"
         }
       ],
       "mode": "llm"
     },
     {
-      "title": "A Robot Car with No Steering Wheel Arrives in Texas",
+      "title": "A New Plan to Keep AI Safe",
       "source": "TechCrunch",
       "category": "tech",
-      "link": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
-      "published": "Wed, 23 Dec 2026 19:27:01 +0000",
+      "link": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+      "published": "Wed, 23 Dec 2026 22:19:38 +0000",
       "lines": [
-        "A car with no steering wheel just arrived at a man's home.",
-        "Tesla delivered the first Cybercab to Matt Holm in Austin, Texas.",
-        "This car has only two seats and no pedals [parts you push with your feet].",
-        "It uses cameras and special software to drive all by itself.",
-        "The car costs $29,990 but can only drive in a few cities.",
-        "This is the first time a private customer has bought this robotaxi."
+        "Sam Altman is the leader of a big AI company.",
+        "He thinks the government needs to start a new agency [a special group of workers] to watch AI.",
+        "He says some AI is now smarter than people in some ways.",
+        "The new agency would make rules to stop AI from causing big harm [hurt or damage].",
+        "This plan helps humans stay in control of the future."
       ],
-      "seekh": "Technology is changing how we travel in cities.",
+      "lesson": "It is important to have rules for powerful new technology.",
       "words": [
         {
-          "word": "pedals",
-          "meaning": "parts of a car you push with your feet to move or stop (pairon se dabane wala hi"
+          "word": "agency",
+          "meaning": "a special group of people who work for the government"
         },
         {
-          "word": "private",
-          "meaning": "belonging to one person and not the public (nijji)"
+          "word": "harm",
+          "meaning": "hurt or damage to someone or something"
         }
       ],
       "mode": "llm"
     },
     {
-      "title": "SpaceX Slows Down Internet To Stop Flying Robots",
+      "title": "SpaceX Slows Down the Internet in Ukraine",
       "source": "The Verge",
       "category": "gadget",
       "link": "https://www.theverge.com/news/1062395/spacex-starlink-ukraine-slowdown",
       "published": "2026-12-23T16:40:44-05:00",
       "lines": [
-        "SpaceX gives special internet to Ukraine using satellites [machines in space].",
-        "In October, the company made the internet speed much slower on purpose.",
-        "They found that drones [flying robots] were using the internet to fight.",
-        "SpaceX said their contract [legal agreement] was only for use on land and sea.",
-        "They limited the speed to 80 miles per hour to stop the drones.",
-        "This matters because it shows how technology can be controlled during war."
+        "SpaceX sends internet to Earth using satellites (machines that fly in space).",
+        "In October, the company made the internet very slow in Ukraine.",
+        "They stopped the internet from working on things moving faster than 80 miles per hour.",
+        "SpaceX did this because they did not want people using it for drones (flying robots).",
+        "The company says their rules only allow the internet for use on land and sea.",
+        "Later, they made it fast again to help the people there."
       ],
-      "seekh": "Rules for using technology are very important during hard times.",
+      "lesson": "Rules tell us how we are allowed to use technology.",
       "words": [
         {
-          "word": "Deliberately",
-          "meaning": "Doing something on purpose or jaan-boojhkar"
+          "word": "satellites",
+          "meaning": "machines in space that send information to Earth"
         },
         {
-          "word": "Misuse",
-          "meaning": "Using something in the wrong way or galat istemal"
+          "word": "drones",
+          "meaning": "small robots that can fly in the sky"
         }
       ],
       "mode": "llm"
     },
     {
-      "title": "Australia Pauses Government Websites to Stop Hackers",
+      "title": "Australian Government Websites Take a Long Holiday Nap",
       "source": "BleepingComputer",
       "category": "cyber",
       "link": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers/",
       "published": "Wed, 23 Dec 2026 15:19:22 -0500",
       "lines": [
-        "Australia is turning off some government websites for a long holiday break.",
-        "These offices will pause (stop for a short time) their services from December 23 until January 4.",
-        "Many hackers try to attack websites when workers are away on vacation.",
-        "There is no attack yet, but the government wants to thwart (stop) any bad plans.",
-        "This safety step helps keep everyone's data safe during the holidays."
+        "Australia is closing many government websites for the winter holidays.",
+        "From December 23 to January 4, people cannot use these online services.",
+        "The government wants to stop hackers (people who break into computers) while workers are away.",
+        "Reports of computer attacks are up by 70 percent compared to last year.",
+        "There is no current danger, but the agencies want to stay safe."
       ],
-      "seekh": "It is smart to be safe before a problem happens.",
+      "lesson": "It is smart to be safe before a problem happens.",
       "words": [
         {
-          "word": "Thwart",
-          "meaning": "to stop someone from doing something (rokna)"
+          "word": "hackers",
+          "meaning": "people who try to break into computers"
         },
         {
-          "word": "Precaution",
+          "word": "agencies",
+          "meaning": "groups that work for the government"
+        },
+        {
+          "word": "precaution",
           "meaning": "something you do to stay safe"
         }
       ],
