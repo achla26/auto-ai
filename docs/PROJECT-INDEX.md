@@ -6,7 +6,7 @@ and add/update a row whenever you create or materially change a project.
 
 | Project | Description | Folder | Status |
 |---|---|---|---|
-| *(none yet)* | Tell any AI connected to this repo to create the first project | `projects/` | — |
+| [tech-news-bot](projects/tech-news-bot/) | Simple daily tech and cyber news in Telegram, in easy points with no jargon | `projects/tech-news-bot/` | in-progress (planning) |
 
 ## How to add a project
 
