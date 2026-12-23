@@ -1,8 +1,8 @@
-name: Tech Kahani — roz subah real news
+name: Tech Kahani — real news every morning
 
-# Roz subah (lagbhag 8 baje NZST / 9 baje NZDT) RSS se 5 real khabar laakar
-# data/news.json update karega. Manual chalane ke liye "Run workflow" bhi hai.
-# Sirf free GitHub minutes lagte hain — koi server, koi paisa nahi.
+# Every morning (about 8am NZST / 9am NZDT) fetch 5 real news items from RSS
+# and update data/news.json. Manual run is also possible with "Run workflow".
+# Uses only free GitHub minutes — no server, no cost.
 
 on:
   schedule:
@@ -27,23 +27,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Offline test (parser thik hai ya nahi)
+      - name: Offline tests (is the parser OK?)
         run: |
           python3 test_fetch_news.py
           python3 test_story.py
-      - name: Real news RSS se lao + LLM kahani (key ho toh)
+      - name: Fetch real news + LLM stories (if a key is set)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY || secrets.GEMINI_KEY || secrets.API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.GROQ_KEY }}
         run: python3 fetch_news.py --limit 5
-      - name: news.json commit karo (change ho to hi)
+      - name: Commit news.json (only if changed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/news.json
           if git diff --cached --quiet; then
-            echo "Aaj koi change nahi."
+            echo "No changes today."
           else
-            git commit -m "news: aaj ki 5 real kahaniyan (auto)"
+            git commit -m "news: today's 5 real stories (auto)"
             git push
           fi
