@@ -24,11 +24,18 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 FEEDS = [
-    # (name, RSS url, category)
-    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "cyber"),
-    ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "cyber"),
-    ("TechCrunch", "https://techcrunch.com/feed/", "tech"),
-    ("The Verge", "https://www.theverge.com/rss/index.xml", "gadget"),
+    # (name, RSS url, category hint, region hint) — region "" means global.
+    # Topics are only cyber, AI and data. NZ items are kept only when
+    # they are classified as cyber (see pick_daily).
+    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "cyber", ""),
+    ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "cyber", ""),
+    ("The Register Security", "https://www.theregister.com/security/headlines.atom", "cyber", ""),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "ai", ""),
+    ("MIT Technology Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed/", "ai", ""),
+    ("VentureBeat AI", "https://venturebeat.com/category/ai/feed/", "ai", ""),
+    ("InnovationAus", "https://innovationaus.com/feed/", "ai", "au"),
+    ("iTnews Australia", "https://www.itnews.com.au/rss.xml", "cyber", "au"),
+    ("RNZ Technology", "https://www.rnz.co.nz/news/technology.rss", "ai", "nz"),
 ]
 
 UA = {"User-Agent": "Mozilla/5.0 (TechNewsBot Phase2; +https://github.com/achla26/auto-ai)"}
@@ -81,7 +88,7 @@ def _text(el, tag: str) -> str:
     return (child.text or "").strip() if child is not None and child.text else ""
 
 
-def parse_feed(content: bytes, source: str, category: str) -> list[dict]:
+def parse_feed(content: bytes, source: str, category: str, region: str = "") -> list[dict]:
     """Bytes of an RSS or Atom feed -> clean list of news items. (Used by the offline test.)"""
     root = ET.fromstring(content)
     items: list[dict] = []
@@ -95,7 +102,7 @@ def parse_feed(content: bytes, source: str, category: str) -> list[dict]:
             published = _text(it, "pubDate")
             if title and link:
                 items.append({"title": title, "link": link, "summary": summary,
-                              "published": published, "source": source, "category": category})
+                              "published": published, "source": source, "category": category, "region": region})
         return items
 
     for entry in root.findall(f".//{ATOM}entry"):  # Atom
@@ -108,14 +115,14 @@ def parse_feed(content: bytes, source: str, category: str) -> list[dict]:
         published = _text(entry, f"{ATOM}updated") or _text(entry, f"{ATOM}published")
         if title and link:
             items.append({"title": title, "link": link, "summary": summary,
-                          "published": published, "source": source, "category": category})
+                          "published": published, "source": source, "category": category, "region": region})
     return items
 
 
-def fetch_feed(url: str, source: str, category: str, timeout: int = 20) -> list[dict]:
+def fetch_feed(url: str, source: str, category: str, region: str = "", timeout: int = 20) -> list[dict]:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (trusted feed list)
-        return parse_feed(resp.read(), source, category)
+        return parse_feed(resp.read(), source, category, region)
 
 
 def dedupe(items: list[dict]) -> list[dict]:
@@ -142,6 +149,88 @@ def pick_balanced(by_feed: list[list[dict]], limit: int) -> list[dict]:
         if not progressed:
             break
         idx += 1
+    return picked
+
+
+CYBER_WORDS = ("hack", "breach", "ransomware", "malware", "phish", "vulnerab",
+               "exploit", "cve-", "cyber", "credential", "botnet", "spyware",
+               "trojan", "zero-day", "zero day", "data leak", "data theft", "password leak")
+DATA_WORDS = ("dataset", "data science", "data engineer", "data lake", "data warehouse",
+              "database", "analytics", "data governance", "data pipeline", "data platform",
+              "data management", "big data")
+AI_WORDS = ("artificial intelligence", "machine learning", "large language model",
+            "generative ai", "ai model", "neural", "copilot", "chatbot", "deep learning", "llm")
+
+
+def classify_category(text: str, hint: str = "") -> str:
+    """Pick cyber / ai / data from the words in the item. Cyber wins first,
+    then data, then AI. With no keyword match, the feed hint is used."""
+    low = (text or "").lower()
+    if any(w in low for w in CYBER_WORDS):
+        return "cyber"
+    if any(w in low for w in DATA_WORDS):
+        return "data"
+    if any(w in low for w in AI_WORDS):
+        return "ai"
+    return hint if hint in ("cyber", "ai", "data") else "ai"
+
+
+def classify_region(text: str, link: str = "", hint: str = "") -> str:
+    """Return NZ, AU or "" from place words in the text/link.
+    The feed region hint is used only when the text says nothing."""
+    low = f"{text or ''} {link or ''}".lower()
+    nz_words = ("new zealand", "auckland", "wellington", "christchurch", "hamilton",
+                "tauranga", "dunedin", "kiwi", "govt.nz", "cert.nz", "ncsc", "rnz",
+                "nzherald", "stuff.co.nz")
+    if any(w in low for w in nz_words) or re.search(r"\bnz\b", low):
+        return "NZ"
+    au_words = ("australia", "australian", "sydney", "melbourne", "brisbane", "perth",
+                "adelaide", "canberra", "aussie", "gov.au", "acsc", "oaic",
+                "itnews", "innovationaus")
+    if any(w in low for w in au_words) or re.search(r"\.au(/|\b)", low):
+        return "AU"
+    return hint.upper() if hint in ("nz", "au") else ""
+
+
+def pick_daily(by_feed: list[list[dict]], limit: int) -> list[dict]:
+    """Daily selection of 5 stories.
+
+    Rules: NZ items are kept only when classified cyber. The newest NZ
+    cyber item and the newest AU item are reserved first when present,
+    then the remaining slots rotate cyber -> ai -> data with the
+    newest items first. Duplicates are removed.
+    """
+    flat = dedupe([it for items in by_feed for it in items])
+    flat = [it for it in flat if not (it.get("region") == "NZ" and it.get("category") != "cyber")]
+
+    def newest(x: dict) -> datetime:
+        return parse_published(x.get("published", "")) or datetime.min.replace(tzinfo=timezone.utc)
+
+    picked: list[dict] = []
+    used: set[int] = set()
+
+    def take(item) -> None:
+        if item is not None and id(item) not in used and len(picked) < limit:
+            picked.append(item)
+            used.add(id(item))
+
+    nz_pool = sorted((i for i in flat if i.get("region") == "NZ"), key=newest, reverse=True)
+    au_pool = sorted((i for i in flat if i.get("region") == "AU"), key=newest, reverse=True)
+    take(nz_pool[0] if nz_pool else None)
+    take(au_pool[0] if au_pool else None)
+
+    pools = {c: sorted((i for i in flat if i.get("category") == c), key=newest, reverse=True)
+             for c in ("cyber", "ai", "data")}
+    while len(picked) < limit:
+        progressed = False
+        for cat in ("cyber", "ai", "data"):
+            while pools[cat] and id(pools[cat][0]) in used:
+                pools[cat].pop(0)
+            if pools[cat] and len(picked) < limit:
+                take(pools[cat].pop(0))
+                progressed = True
+        if not progressed:
+            break
     return picked
 
 
@@ -322,9 +411,13 @@ def main() -> int:
     args = ap.parse_args()
 
     by_feed: list[list[dict]] = []
-    for source, url, category in FEEDS:
+    for source, url, category, region in FEEDS:
         try:
-            items = fetch_feed(url, source, category)
+            items = fetch_feed(url, source, category, region)
+            for it in items:
+                text = f"{it['title']} {it['summary']}"
+                it["category"] = classify_category(text, category)
+                it["region"] = classify_region(text, it["link"], region)
             # Newest item first within each feed
             items.sort(key=lambda x: parse_published(x["published"]) or datetime.min.replace(tzinfo=timezone.utc),
                        reverse=True)
@@ -334,7 +427,7 @@ def main() -> int:
             by_feed.append([])
             print(f"FAIL {source}: {exc}", file=sys.stderr)
 
-    stories_raw = dedupe(pick_balanced(by_feed, args.limit))
+    stories_raw = pick_daily(by_feed, args.limit)
     if not stories_raw:
         print("No news items found — existing news.json will not be changed.", file=sys.stderr)
         return 1
@@ -346,6 +439,7 @@ def main() -> int:
             "title": story["title"],
             "source": it["source"],
             "category": it["category"],
+            "region": it.get("region", ""),
             "link": it["link"],
             "published": it["published"],
             "lines": story["lines"],

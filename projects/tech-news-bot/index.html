@@ -56,8 +56,8 @@
 <div class="chips">
   <button class="active" data-filter="all">All</button>
   <button data-filter="cyber">Cyber</button>
-  <button data-filter="tech">Tech / AI</button>
-  <button data-filter="gadget">Gadgets</button>
+  <button data-filter="ai">AI</button>
+  <button data-filter="data">Data</button>
 </div>
 
 <main id="feed"><div class="loading">Loading stories…</div></main>
@@ -65,7 +65,7 @@
 <footer>Real news every morning · short stories · no boring news</footer>
 
 <script>
-const CAT_LABEL = { cyber: 'Cyber', tech: 'Tech / AI', gadget: 'Gadgets' };
+const CAT_LABEL = { cyber: 'Cyber', ai: 'AI', data: 'Data' };
 const feedEl = document.getElementById('feed');
 const statusEl = document.getElementById('statusMsg');
 
@@ -108,8 +108,8 @@ async function fromNewsJson() {
 async function fromLiveRss() {
   const feeds = [
     ['https://www.bleepingcomputer.com/feed/', 'BleepingComputer', 'cyber'],
-    ['https://techcrunch.com/feed/', 'TechCrunch', 'tech'],
-    ['https://www.theverge.com/rss/index.xml', 'The Verge', 'gadget'],
+    ['https://techcrunch.com/category/artificial-intelligence/feed/', 'TechCrunch AI', 'ai'],
+    ['https://www.theregister.com/security/headlines.atom', 'The Register Security', 'cyber'],
   ];
   const jobs = feeds.map(async ([url, source, cat]) => {
     const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url));
@@ -138,8 +138,8 @@ async function fromHn() {
   const r = await fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10');
   const j = await r.json();
   const stories = (j.hits || []).filter(h => h.title && h.url).slice(0, 5).map(h => ({
-    title: h.title, source: 'Hacker News', category: 'tech', link: h.url,
-    published: h.created_at, lines: [stripHtml(h.story_text || h.title)], words: [],
+    title: h.title, source: 'Hacker News', category: 'ai', link: h.url,
+    published: h.created_at, region: '', lines: [stripHtml(h.story_text || h.title)], words: [],
   }));
   if (!stories.length) throw new Error('nothing arrived from HN');
   return { stories, note: 'Live test: real tech news from Hacker News' };
@@ -150,7 +150,7 @@ let currentFilter = 'all';
 let pos = 0;
 
 function visibleStories() {
-  return currentFilter === 'all' ? allStories : allStories.filter(s => (s.category || 'tech') === currentFilter);
+  return currentFilter === 'all' ? allStories : allStories.filter(s => (s.category || 'ai') === currentFilter);
 }
 
 function cardHtml(s, i) {
@@ -159,8 +159,8 @@ function cardHtml(s, i) {
   const words = (s.words && s.words.length)
     ? `<div class="words">New words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
   const simpler = `<div class="simpler">In simple words: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(The even-simpler version comes in Phase 3 — the LLM writes it.)</small></div>`;
-  return `<section class="card" data-cat="${esc(s.category || 'tech')}">
-      <div class="tag">${esc(CAT_LABEL[s.category] || 'Tech')}</div>
+  return `<section class="card" data-cat="${esc(s.category || 'ai')}">
+      <div class="tag">${esc(CAT_LABEL[s.category] || 'AI')}${s.region === 'NZ' ? ' · NZ' : s.region === 'AU' ? ' · AU' : ''}</div>
       <h2>${esc(s.title)}</h2>
       ${lines}
       ${lesson}
