@@ -1,0 +1,44 @@
+name: Deploy Tech Stories dashboard
+
+# Publishes projects/tech-news-bot/ as the GitHub Pages site.
+# Runs on manual trigger, on changes to the dashboard files, and once a
+# day after the morning news update (the daily news commit is made by the
+# bot token, which does not trigger other workflows by itself).
+# The live address comes from the deployment output (page_url).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/tech-news-bot/index.html"
+      - "projects/tech-news-bot/data/news.json"
+      - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "35 20 * * *"   # 20:35 UTC, after the news run at 20:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "projects/tech-news-bot"
+      - id: deployment
+        uses: actions/deploy-pages@v4
