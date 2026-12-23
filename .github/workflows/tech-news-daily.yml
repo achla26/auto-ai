@@ -1,4 +1,4 @@
-name: Tech Kahani — real news every morning
+name: Tech Stories — real news every morning
 
 # Every morning (about 8am NZST / 9am NZDT) fetch 5 real news items from RSS
 # and update data/news.json. Manual run is also possible with "Run workflow".
