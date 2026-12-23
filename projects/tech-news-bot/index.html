@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Kahani — aaj ki kahaniyan</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:#fff6e5; color:#23201b; }
+  header { max-width:560px; margin:0 auto; padding:22px 18px 6px; }
+  h1 { margin:0; font-size:30px; }
+  .sub { font-family:system-ui,sans-serif; color:#6b6252; margin-top:6px; font-size:15px; }
+  #statusMsg { font-family:system-ui,sans-serif; font-size:14px; color:#6b6252; margin-top:8px; }
+  .chips { max-width:560px; margin:0 auto; padding:12px 18px; display:flex; gap:8px; flex-wrap:wrap; font-family:system-ui,sans-serif; }
+  .chips button { border:2px solid #23201b; background:#fff; padding:8px 14px; border-radius:999px; font-weight:700; cursor:pointer; }
+  .chips button.active { background:#ffb627; }
+  main { max-width:560px; margin:0 auto; padding:4px 18px 30px; }
+  .card { background:#fffdf7; border:2px solid #23201b; border-radius:20px; padding:22px; margin:18px 0; box-shadow:5px 6px 0 #23201b; }
+  .tag { font-family:system-ui,sans-serif; font-size:13px; font-weight:800; letter-spacing:.04em; }
+  .card h2 { margin:10px 0 12px; font-size:25px; line-height:1.3; }
+  .card p { font-size:19px; line-height:1.55; margin:8px 0; }
+  .meta { font-family:system-ui,sans-serif; font-size:14px; color:#6b6252; margin-top:12px; }
+  .words { font-family:system-ui,sans-serif; font-size:15px; margin-top:14px; color:#4d4638; }
+  .words b { background:#e8f3ff; padding:2px 7px; border-radius:6px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; font-family:system-ui,sans-serif; }
+  .row button, .row a { border:2px solid #23201b; background:#ffb627; color:#23201b; text-decoration:none; padding:10px 14px; border-radius:999px; font-weight:800; cursor:pointer; font-size:15px; }
+  .row a { background:#fff; }
+  .simpler { display:none; background:#eaf6ec; border-radius:14px; padding:12px 14px; font-family:system-ui,sans-serif; font-size:16px; line-height:1.5; margin-top:14px; }
+  .ask { max-width:560px; margin:0 auto 34px; padding:0 18px; font-family:system-ui,sans-serif; }
+  .ask form { display:flex; gap:8px; margin-top:10px; }
+  .ask input { flex:1; padding:13px; border:2px solid #23201b; border-radius:999px; font-size:16px; }
+  .ask button { border:2px solid #23201b; background:#23201b; color:#fff; padding:0 18px; border-radius:999px; font-weight:800; cursor:pointer; }
+  #askmsg { margin-top:10px; font-size:15px; }
+  footer { text-align:center; font-family:system-ui,sans-serif; color:#8a7f68; padding-bottom:28px; font-size:14px; }
+  .loading, .error { font-family:system-ui,sans-serif; font-size:17px; padding:24px 4px; }
+  .error { color:#9b2226; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 Tech Kahani</h1>
+  <div class="sub">☀️ Good morning · aaj ki 5 kahaniyan · sirf 5 minute</div>
+  <div id="statusMsg">⏳ Real khabar aa rahi hai…</div>
+</header>
+
+<div class="chips">
+  <button class="active" data-filter="all">All</button>
+  <button data-filter="cyber">🛡️ Cyber</button>
+  <button data-filter="tech">🤖 Tech / AI</button>
+  <button data-filter="gadget">📱 Gadgets</button>
+</div>
+
+<main id="feed"><div class="loading">⏳ Kahaniyan load ho rahi hain…</div></main>
+
+<div class="ask">
+  <b>💬 Kuch samajh nahi aaya?</b>
+  <form onsubmit="event.preventDefault(); document.getElementById('askmsg').textContent='👍 Ye Phase 2 test hai — asal wala simpler jawab Phase 3 (LLM story) me aayega.'">
+    <input placeholder='Type karo: explain simpler'>
+    <button type="submit">➤</button>
+  </form>
+  <div id="askmsg"></div>
+</div>
+
+<footer>📖 Roz subah real khabar · chhoti kahani · no boring news</footer>
+
+<script>
+const CAT_LABEL = { cyber: '🛡️ CYBER', tech: '🤖 TECH / AI', gadget: '📱 GADGETS' };
+const feedEl = document.getElementById('feed');
+const statusEl = document.getElementById('statusMsg');
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function stripHtml(htmlText) {
+  const d = document.createElement('div');
+  d.innerHTML = htmlText || '';
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function toLines(text, max = 4) {
+  const clean = stripHtml(text);
+  if (!clean) return [];
+  const parts = clean.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/).map(s => s.trim()).filter(Boolean);
+  return parts.slice(0, max).map(s => {
+    if (s.length <= 180) return s;
+    const cut = s.slice(0, 180);
+    return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+  });
+}
+function whenText(pub) {
+  if (!pub) return '';
+  const d = new Date(pub);
+  return isNaN(d) ? '' : ' · ' + d.toLocaleDateString('en-NZ', { day:'numeric', month:'short' });
+}
+
+// 1) Permanent wala rasta: GitHub script ne banayi data/news.json
+async function fromNewsJson() {
+  const r = await fetch('data/news.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error('news.json nahi mili');
+  const data = await r.json();
+  if (!data.stories || !data.stories.length) throw new Error('news.json khaali hai');
+  return { stories: data.stories, note: '✅ GitHub script wali real khabar (data/news.json)' };
+}
+
+// 2) Phase 2 test: browser se live RSS (rss2json free, bina key wali test call)
+async function fromLiveRss() {
+  const feeds = [
+    ['https://www.bleepingcomputer.com/feed/', 'BleepingComputer', 'cyber'],
+    ['https://techcrunch.com/feed/', 'TechCrunch', 'tech'],
+    ['https://www.theverge.com/rss/index.xml', 'The Verge', 'gadget'],
+  ];
+  const jobs = feeds.map(async ([url, source, cat]) => {
+    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url));
+    const j = await r.json();
+    if (j.status !== 'ok') throw new Error(source + ' fail');
+    return (j.items || []).slice(0, 3).map(it => ({
+      title: it.title, source, category: cat, link: it.link,
+      published: it.pubDate, lines: toLines(it.description || it.content), words: [],
+    }));
+  });
+  const groups = await Promise.allSettled(jobs);
+  const stories = [];
+  for (let i = 0; stories.length < 5; i++) {
+    let added = false;
+    for (const g of groups) {
+      if (g.status === 'fulfilled' && g.value[i] && stories.length < 5) { stories.push(g.value[i]); added = true; }
+    }
+    if (!added) break;
+  }
+  if (!stories.length) throw new Error('live RSS se kuch nahi aaya');
+  return { stories, note: '✅ Phase 2 live test: RSS se abhi aayi real khabar' };
+}
+
+// 3) Aakhri fallback: Hacker News ka free official_search API (real tech kahaniyan)
+async function fromHn() {
+  const r = await fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10');
+  const j = await r.json();
+  const stories = (j.hits || []).filter(h => h.title && h.url).slice(0, 5).map(h => ({
+    title: h.title, source: 'Hacker News', category: 'tech', link: h.url,
+    published: h.created_at, lines: [stripHtml(h.story_text || h.title)], words: [],
+  }));
+  if (!stories.length) throw new Error('HN se kuch nahi aaya');
+  return { stories, note: '✅ Live test: Hacker News se real tech khabar' };
+}
+
+function render(stories, note) {
+  statusEl.textContent = note + ' · ' + stories.length + ' kahaniyan ready';
+  feedEl.innerHTML = stories.map((s, i) => {
+    const lines = (s.lines && s.lines.length ? s.lines : [s.title]).map(l => `<p>${esc(l)}</p>`).join('');
+    const words = (s.words && s.words.length)
+      ? `<div class="words">📚 Naye words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
+    const simpler = `<div class="simpler">😊 Simple me: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(Asal wali even-simpler story Phase 3 me — LLM banayega.)</small></div>`;
+    return `<section class="card" data-cat="${esc(s.category || 'tech')}">
+      <div class="tag">${esc(CAT_LABEL[s.category] || '🤖 TECH')} · Kahani ${i + 1} · 1 min read</div>
+      <h2>${esc(s.title)}</h2>
+      ${lines}
+      ${words}
+      <div class="meta">📰 ${esc(s.source || '')}${esc(whenText(s.published))}</div>
+      ${simpler}
+      <div class="row">
+        <button onclick="this.closest('.card').querySelector('.simpler').style.display='block'">🔍 Even Simpler</button>
+        <a href="${esc(s.link)}" target="_blank" rel="noopener">🔗 Full Story (source)</a>
+      </div>
+    </section>`;
+  }).join('');
+}
+
+// Category filter buttons
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.card').forEach(c => {
+      c.style.display = (f === 'all' || c.dataset.cat === f) ? 'block' : 'none';
+    });
+  });
+});
+
+(async () => {
+  for (const loader of [fromNewsJson, fromLiveRss, fromHn]) {
+    try {
+      const { stories, note } = await loader();
+      render(stories, note);
+      return;
+    } catch (e) { /* next try karo */ }
+  }
+  statusEl.textContent = '❌ Khabar load nahi hui';
+  feedEl.innerHTML = '<div class="error">😕 Abhi real khabar nahi aa payi. Net check karke page refresh karo.</div>';
+})();
+</script>
+</body>
+</html>

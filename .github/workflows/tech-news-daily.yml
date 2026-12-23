@@ -1,0 +1,44 @@
+name: Tech Kahani — roz subah real news
+
+# Roz subah (lagbhag 8 baje NZST / 9 baje NZDT) RSS se 5 real khabar laakar
+# data/news.json update karega. Manual chalane ke liye "Run workflow" bhi hai.
+# Sirf free GitHub minutes lagte hain — koi server, koi paisa nahi.
+
+on:
+  schedule:
+    - cron: "0 20 * * *"   # 20:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tech-news-daily
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tech-news-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline test (parser thik hai ya nahi)
+        run: python3 test_fetch_news.py
+      - name: Real news RSS se lao
+        run: python3 fetch_news.py --limit 5
+      - name: news.json commit karo (change ho to hi)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news.json
+          if git diff --cached --quiet; then
+            echo "Aaj koi change nahi."
+          else
+            git commit -m "news: aaj ki 5 real kahaniyan (auto)"
+            git push
+          fi
