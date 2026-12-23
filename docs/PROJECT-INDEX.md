@@ -6,7 +6,7 @@ and add/update a row whenever you create or materially change a project.
 
 | Project | Description | Folder | Status |
 |---|---|---|---|
-| [tech-news-bot](projects/tech-news-bot/) | Simple daily tech and cyber news in a simple chat page (not Telegram), easy points, no jargon | `projects/tech-news-bot/` | in-progress (planning) |
+| [tech-news-bot](projects/tech-news-bot/) | Simple daily tech and cyber news on a web page dashboard (not Telegram), easy points, no jargon | `projects/tech-news-bot/` | in-progress (planning) |
 
 ## How to add a project
 
