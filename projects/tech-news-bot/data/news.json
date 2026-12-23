@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-23T22:03:56.939976+00:00",
-  "note": "Real RSS khabar, simple lines me. LLM key nahi mili — GitHub Secret GEMINI_API_KEY naam se dalo.",
-  "llm_status": "no-key",
+  "generated_at": "2026-12-23T22:12:00.135958+00:00",
+  "note": "Real RSS khabar, simple lines me. Key mili lekin LLM jawab nahi de paya.",
+  "llm_status": "llm-failed",
   "stories": [
     {
       "title": "Casio says Yotpo breach exposed 1.35 million customer records",
