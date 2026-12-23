@@ -21,6 +21,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 FEEDS = [
@@ -38,8 +39,7 @@ FEEDS = [
     ("RNZ Technology", "https://www.rnz.co.nz/news/technology.rss", "ai", "nz"),
     # Official NZ cyber alerts. CERT NZ advisories are published on the
     # same alerts pages now, so these two feeds cover both agencies.
-    ("NCSC NZ Alerts", "https://www.ncsc.govt.nz/news/category/cyber-security-alerts/rss", "cyber", "nz"),
-    ("NCSC NZ Advisories", "https://www.ncsc.govt.nz/news/category/security-advisories/rss", "cyber", "nz"),
+    ("NCSC NZ Alerts", "https://www.ncsc.govt.nz/alerts/", "cyber", "nz"),  # HTML page, no RSS (see fetch_ncsc_alerts)
     # Official Australian cyber alerts.
     ("ACSC Australia", "https://www.cyber.gov.au/rss/alerts", "cyber", "au"),
 ]
@@ -129,6 +129,73 @@ def fetch_feed(url: str, source: str, category: str, region: str = "", timeout: 
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (trusted feed list)
         return parse_feed(resp.read(), source, category, region)
+
+
+class _AlertLinkParser(HTMLParser):
+    """Collect alert links from the NCSC alerts list page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+        self._href: str | None = None
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self._href = dict(attrs).get("href") or ""
+            self._text = []
+
+    def handle_data(self, data):
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self._href is not None:
+            self.links.append((self._href, "".join(self._text)))
+            self._href = None
+            self._text = []
+
+
+def parse_ncsc_alerts(page_html: str, source: str, category: str, region: str) -> list[dict]:
+    """NCSC alerts list page (HTML) -> news items.
+
+    NCSC NZ publishes alerts on a web page, not an RSS feed (CERT NZ
+    advisories appear on the same alerts pages now). Each alert card
+    links to /alerts/<slug>/ with the alert title as the link text,
+    sometimes prefixed with its category label.
+    """
+    parser = _AlertLinkParser()
+    parser.feed(page_html or "")
+    prefixes = ("vulnerability alerts", "joint agency advisories",
+                "cyber security alerts", "security advisories")
+    items: list[dict] = []
+    seen: set[str] = set()
+    for href, text in parser.links:
+        url = href.strip()
+        if url.startswith("/"):
+            url = "https://www.ncsc.govt.nz" + url
+        if not re.match(r"^https://www\.ncsc\.govt\.nz/alerts/[^/]+/?$", url):
+            continue
+        title = clean_text(text)
+        for pre in prefixes:
+            if title.lower().startswith(pre):
+                title = title[len(pre):].strip()
+        if len(title) < 15 or url in seen:
+            continue
+        seen.add(url)
+        items.append({"title": title, "link": url, "summary": "", "published": "",
+                      "source": source, "category": category, "region": region})
+        if len(items) >= 10:
+            break
+    return items
+
+
+def fetch_ncsc_alerts(url: str, source: str, category: str, region: str) -> list[dict]:
+    """Fetch the NCSC alerts list page and parse its links."""
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310 (official NZ alerts page)
+        page = resp.read(1_000_000).decode("utf-8", "ignore")
+    return parse_ncsc_alerts(page, source, category, region)
 
 
 def dedupe(items: list[dict]) -> list[dict]:
@@ -419,7 +486,8 @@ def main() -> int:
     by_feed: list[list[dict]] = []
     for source, url, category, region in FEEDS:
         try:
-            items = fetch_feed(url, source, category, region)
+            items = (fetch_ncsc_alerts(url, source, category, region)
+                     if source == "NCSC NZ Alerts" else fetch_feed(url, source, category, region))
             for it in items:
                 text = f"{it['title']} {it['summary']}"
                 it["category"] = classify_category(text, category)
