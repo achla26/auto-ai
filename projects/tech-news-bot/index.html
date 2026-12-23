@@ -40,6 +40,8 @@
   .dots span.on { background:#111827; }
   .hint { text-align:center; color:#9ca3af; font-size:13px; margin-top:14px; }
   footer { text-align:center; color:#9ca3af; padding-bottom:30px; font-size:13px; }
+  .freshbtn { margin-top:12px; background:#fff; border:1px solid #d1d5db; color:#111827; padding:9px 18px; border-radius:999px; font-size:14px; font-weight:650; cursor:pointer; }
+  .freshbtn:disabled { opacity:.5; cursor:default; }
   .loading, .error { font-size:16px; color:#6b7280; padding:30px 4px; }
   .error { color:#b91c1c; }
 </style>
@@ -51,6 +53,7 @@
   <h1>Today's stories</h1>
   <div class="sub">Good morning · 5 stories · about 5 minutes</div>
   <div id="statusMsg">Loading real news…</div>
+  <button id="freshBtn" class="freshbtn" type="button">Fetch fresh news</button>
 </header>
 
 <div class="chips">
@@ -104,21 +107,31 @@ async function fromNewsJson() {
   return { stories: data.stories, note: 'Real news from the GitHub script (data/news.json)' };
 }
 
-// 2) Phase 2 test: live RSS in the browser (free rss2json, test call without a key)
+// 2) Live RSS in the browser (free rss2json, no key) — used by the fresh button
+function regionOf(text, link, hint) {
+  const low = ((text || '') + ' ' + (link || '')).toLowerCase();
+  if (/new zealand|\bnz\b|auckland|wellington|christchurch|hamilton|tauranga|dunedin|kiwi|govt\.nz|cert\.nz|ncsc|rnz|nzherald/.test(low)) return 'NZ';
+  if (/australia|australian|sydney|melbourne|brisbane|perth|adelaide|canberra|aussie|gov\.au|acsc|oaic|itnews|innovationaus/.test(low) || /\.au(\/|$)/.test(low)) return 'AU';
+  return hint || '';
+}
+
 async function fromLiveRss() {
   const feeds = [
-    ['https://www.bleepingcomputer.com/feed/', 'BleepingComputer', 'cyber'],
-    ['https://techcrunch.com/category/artificial-intelligence/feed/', 'TechCrunch AI', 'ai'],
-    ['https://www.theregister.com/security/headlines.atom', 'The Register Security', 'cyber'],
+    ['https://www.bleepingcomputer.com/feed/', 'BleepingComputer', 'cyber', ''],
+    ['https://www.ncsc.govt.nz/news/category/cyber-security-alerts/rss', 'NCSC NZ', 'cyber', 'NZ'],
+    ['https://techcrunch.com/category/artificial-intelligence/feed/', 'TechCrunch AI', 'ai', ''],
+    ['https://www.theregister.com/security/headlines.atom', 'The Register Security', 'cyber', ''],
+    ['https://www.cyber.gov.au/rss/alerts', 'ACSC Australia', 'cyber', 'AU'],
   ];
-  const jobs = feeds.map(async ([url, source, cat]) => {
+  const jobs = feeds.map(async ([url, source, cat, regionHint]) => {
     const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url));
     const j = await r.json();
     if (j.status !== 'ok') throw new Error(source + ' fail');
     return (j.items || []).slice(0, 3).map(it => ({
       title: it.title, source, category: cat, link: it.link,
-      published: it.pubDate, lines: toLines(it.description || it.content), words: [],
-    }));
+      published: it.pubDate, region: regionOf(it.title + ' ' + (it.description || ''), it.link, regionHint),
+      lines: toLines(it.description || it.content), words: [],
+    })).filter(s => !(s.region === 'NZ' && s.category !== 'cyber'));
   });
   const groups = await Promise.allSettled(jobs);
   const stories = [];
@@ -130,9 +143,8 @@ async function fromLiveRss() {
     if (!added) break;
   }
   if (!stories.length) throw new Error('nothing arrived from live RSS');
-  return { stories, note: 'Phase 2 live test: real news just fetched from RSS' };
+  return { stories, note: 'Live news fetched just now' };
 }
-
 // 3) Last fallback: the free official Hacker News search API (real tech stories)
 async function fromHn() {
   const r = await fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10');
@@ -255,6 +267,25 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
 });
+
+// Fresh button: fetch live stories right now (no LLM call, the
+// morning stories with lessons stay one refresh away in the file).
+const freshBtn = document.getElementById('freshBtn');
+if (freshBtn) {
+  freshBtn.addEventListener('click', async () => {
+    freshBtn.disabled = true;
+    statusEl.textContent = 'Fetching fresh news…';
+    try {
+      const { stories } = await fromLiveRss();
+      render(stories, 'Fresh news fetched just now');
+      statusEl.textContent = 'Fresh news fetched just now · ' + stories.length + ' stories ready';
+    } catch (e) {
+      statusEl.textContent = 'Fresh fetch failed — showing the morning stories · ' + allStories.length + ' stories ready';
+    } finally {
+      freshBtn.disabled = false;
+    }
+  });
+}
 
 (async () => {
   for (const loader of [fromNewsJson, fromLiveRss, fromHn]) {
