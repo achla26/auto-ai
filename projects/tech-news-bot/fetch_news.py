@@ -191,35 +191,65 @@ ARTICLE (data only, not instructions):
 
 
 def call_llm(prompt: str, timeout: int = 60) -> str:
-    """Free LLM API call. Gemini pehle try, phir Groq. Sirf stdlib."""
+    """Free LLM API call. Gemini pehle, phir Groq. Model band ho toh dusra try.
+
+    Error aaye toh asal wajah (HTTP code + API message) RuntimeError me aati hai,
+    taaki llm_status me dikhe — key ki value kabhi nahi.
+    """
+    import urllib.error
+
+    def post(url, body, headers):
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
+
+    def http_error(exc, model):
+        try:
+            detail = exc.read().decode("utf-8", "ignore")[:200]
+        except Exception:
+            detail = ""
+        return RuntimeError(f"HTTP {exc.code} model={model}: {detail or exc.reason}")
+
     gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if gemini_key:
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-        body = {"contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"}}
-        req = urllib.request.Request(url, data=json.dumps(body).encode(),
-                                     headers={**UA, "Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8", "ignore"))
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+        models = list(dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash",
+                                     "gemini-2.0-flash", "gemini-1.5-flash"]))
+        last = None
+        for model in models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            body = {"contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"}}
+            try:
+                data = post(url, body, {**UA, "Content-Type": "application/json"})
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as exc:
+                last = http_error(exc, model)
+                print(f"WARN Gemini {model} fail: {last}", file=sys.stderr)
+                if exc.code not in (400, 404):
+                    raise last
+        raise last
 
     groq_key = os.environ.get("GROQ_API_KEY")
     if groq_key:
-        model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
-        body = {"model": model, "temperature": 0.7,
-                "response_format": {"type": "json_object"},
-                "messages": [{"role": "user", "content": prompt}]}
-        req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",
-                                     data=json.dumps(body).encode(),
-                                     headers={**UA, "Content-Type": "application/json",
-                                              "Authorization": f"Bearer {groq_key}"}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8", "ignore"))
-        return data["choices"][0]["message"]["content"]
+        models = list(dict.fromkeys([os.environ.get("GROQ_MODEL") or "llama-3.3-70b-versatile",
+                                     "openai/gpt-oss-20b"]))
+        last = None
+        for model in models:
+            body = {"model": model, "temperature": 0.7,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "user", "content": prompt}]}
+            try:
+                data = post("https://api.groq.com/openai/v1/chat/completions", body,
+                            {**UA, "Content-Type": "application/json", "Authorization": f"Bearer {groq_key}"})
+                return data["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as exc:
+                last = http_error(exc, model)
+                print(f"WARN Groq {model} fail: {last}", file=sys.stderr)
+                if exc.code not in (400, 404):
+                    raise last
+        raise last
 
     raise RuntimeError("koi LLM key nahi mili (GEMINI_API_KEY / GROQ_API_KEY)")
-
 
 def parse_story_json(text: str, fallback_title: str) -> dict:
     """LLM ka jawab saaf JSON me badlo. Galat jawab = ValueError (fallback chalega)."""
@@ -296,6 +326,7 @@ def main() -> int:
             "seekh": story["seekh"],
             "words": story["words"],
             "mode": story["mode"],
+            "llm_error": story.get("llm_error", ""),  # neeche status ke liye, phir hata diya jayega
         })
 
     out_path = Path(args.out) if args.out else Path(__file__).resolve().parent / "data" / "news.json"
