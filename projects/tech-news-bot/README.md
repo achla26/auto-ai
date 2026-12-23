@@ -46,7 +46,8 @@ python3 -m http.server 8011         # phir http://localhost:8011 kholo
 - News script: Python, sirf standard library — koi install nahi
 - News: RSS feeds (BleepingComputer, The Hacker News, TechCrunch, The Verge)
 - Roz auto: GitHub Actions · Website: GitHub Pages (main pe merge ke baad on hoga)
-- Story rewrite (Phase 3): free LLM key (Gemini/Groq) — GitHub Secrets me rahegi
+- Story rewrite (Phase 3): free LLM key (Gemini/Groq) — GitHub Secrets me rahegi.
+  Key kaise leni hai: `.env.example` dekho. **Key chat me kabhi mat bhejo.**
 
 ## Security note
 

@@ -147,6 +147,7 @@ function render(stories, note) {
   statusEl.textContent = note + ' · ' + stories.length + ' kahaniyan ready';
   feedEl.innerHTML = stories.map((s, i) => {
     const lines = (s.lines && s.lines.length ? s.lines : [s.title]).map(l => `<p>${esc(l)}</p>`).join('');
+    const seekh = s.seekh ? `<div class="seekh">🔑 <b>Seekh:</b> ${esc(s.seekh)}</div>` : '';
     const words = (s.words && s.words.length)
       ? `<div class="words">📚 Naye words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
     const simpler = `<div class="simpler">😊 Simple me: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(Asal wali even-simpler story Phase 3 me — LLM banayega.)</small></div>`;
@@ -154,6 +155,7 @@ function render(stories, note) {
       <div class="tag">${esc(CAT_LABEL[s.category] || '🤖 TECH')} · Kahani ${i + 1} · 1 min read</div>
       <h2>${esc(s.title)}</h2>
       ${lines}
+      ${seekh}
       ${words}
       <div class="meta">📰 ${esc(s.source || '')}${esc(whenText(s.published))}</div>
       ${simpler}
