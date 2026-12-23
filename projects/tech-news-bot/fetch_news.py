@@ -35,16 +35,17 @@ FEEDS = [
     ("MIT Technology Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed/", "ai", ""),
     ("VentureBeat AI", "https://venturebeat.com/category/ai/feed/", "ai", ""),
     ("InnovationAus", "https://innovationaus.com/feed/", "ai", "au"),
-    ("iTnews Australia", "https://www.itnews.com.au/rss.xml", "cyber", "au"),
-    ("RNZ Technology", "https://www.rnz.co.nz/news/technology.rss", "ai", "nz"),
     # Official NZ cyber alerts. CERT NZ advisories are published on the
     # same alerts pages now, so these two feeds cover both agencies.
+    ("SecurityBrief NZ", "https://securitybrief.co.nz/feed", "cyber", "nz"),
+    ("SecurityBrief Australia", "https://securitybrief.com.au/feed", "cyber", "au"),
     ("NCSC NZ Alerts", "https://www.ncsc.govt.nz/alerts/", "cyber", "nz"),  # HTML page, no RSS (see fetch_ncsc_alerts)
     # Official Australian cyber alerts.
     ("ACSC Australia", "https://www.cyber.gov.au/rss/alerts", "cyber", "au"),
 ]
 
-UA = {"User-Agent": "Mozilla/5.0 (TechNewsBot Phase2; +https://github.com/achla26/auto-ai)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 
@@ -486,10 +487,19 @@ def main() -> int:
     by_feed: list[list[dict]] = []
     feeds_ok: dict[str, int] = {}
     feeds_failed: dict[str, str] = {}
+
+    def fetch_one(source: str, url: str, category: str, region: str, timeout: int = 20):
+        if source == "NCSC NZ Alerts":
+            return fetch_ncsc_alerts(url, source, category, region)
+        return fetch_feed(url, source, category, region, timeout=timeout)
+
     for source, url, category, region in FEEDS:
         try:
-            items = (fetch_ncsc_alerts(url, source, category, region)
-                     if source == "NCSC NZ Alerts" else fetch_feed(url, source, category, region))
+            try:
+                items = fetch_one(source, url, category, region)
+            except Exception as first_exc:
+                print(f"RETRY {source}: {first_exc}", file=sys.stderr)
+                items = fetch_one(source, url, category, region, timeout=45)
             for it in items:
                 text = f"{it['title']} {it['summary']}"
                 it["category"] = classify_category(text, category)
