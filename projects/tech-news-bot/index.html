@@ -33,6 +33,16 @@
   .ask button { border:2px solid #23201b; background:#23201b; color:#fff; padding:0 18px; border-radius:999px; font-weight:800; cursor:pointer; }
   #askmsg { margin-top:10px; font-size:15px; }
   footer { text-align:center; font-family:system-ui,sans-serif; color:#8a7f68; padding-bottom:28px; font-size:14px; }
+  .card { touch-action: pan-y; cursor: grab; transition: transform .25s ease; }
+  .card.dragging { transition: none; cursor: grabbing; }
+  .controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; font-family:system-ui,sans-serif; }
+  .navbtn { border:2px solid #23201b; background:#ffb627; color:#23201b; padding:12px 20px; border-radius:999px; font-weight:800; font-size:16px; cursor:pointer; }
+  .navbtn:disabled { opacity:.35; cursor:default; background:#fff; }
+  .counter { text-align:center; font-weight:700; font-size:15px; }
+  .dots { display:flex; gap:6px; justify-content:center; margin-top:7px; }
+  .dots span { width:9px; height:9px; border-radius:50%; background:#d8cdb4; display:block; }
+  .dots span.on { background:#23201b; }
+  .hint { text-align:center; font-family:system-ui,sans-serif; color:#6b6252; font-size:14px; margin-top:12px; }
   .loading, .error { font-family:system-ui,sans-serif; font-size:17px; padding:24px 4px; }
   .error { color:#9b2226; }
 </style>
@@ -144,15 +154,21 @@ async function fromHn() {
   return { stories, note: '✅ Live test: real tech news from Hacker News' };
 }
 
-function render(stories, note) {
-  statusEl.textContent = note + ' · ' + stories.length + ' stories ready';
-  feedEl.innerHTML = stories.map((s, i) => {
-    const lines = (s.lines && s.lines.length ? s.lines : [s.title]).map(l => `<p>${esc(l)}</p>`).join('');
-    const lesson = s.lesson ? `<div class="lesson">🔑 <b>Lesson:</b> ${esc(s.lesson)}</div>` : '';
-    const words = (s.words && s.words.length)
-      ? `<div class="words">📚 New words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
-    const simpler = `<div class="simpler">😊 In simple words: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(The even-simpler version comes in Phase 3 — the LLM writes it.)</small></div>`;
-    return `<section class="card" data-cat="${esc(s.category || 'tech')}">
+let allStories = [];
+let currentFilter = 'all';
+let pos = 0;
+
+function visibleStories() {
+  return currentFilter === 'all' ? allStories : allStories.filter(s => (s.category || 'tech') === currentFilter);
+}
+
+function cardHtml(s, i) {
+  const lines = (s.lines && s.lines.length ? s.lines : [s.title]).map(l => `<p>${esc(l)}</p>`).join('');
+  const lesson = s.lesson ? `<div class="lesson">🔑 <b>Lesson:</b> ${esc(s.lesson)}</div>` : '';
+  const words = (s.words && s.words.length)
+    ? `<div class="words">📚 New words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
+  const simpler = `<div class="simpler">😊 In simple words: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(The even-simpler version comes in Phase 3 — the LLM writes it.)</small></div>`;
+  return `<section class="card" data-cat="${esc(s.category || 'tech')}">
       <div class="tag">${esc(CAT_LABEL[s.category] || '🤖 TECH')} · Story ${i + 1} · 1 min read</div>
       <h2>${esc(s.title)}</h2>
       ${lines}
@@ -165,7 +181,71 @@ function render(stories, note) {
         <a href="${esc(s.link)}" target="_blank" rel="noopener">🔗 Full Story (source)</a>
       </div>
     </section>`;
-  }).join('');
+}
+
+function go(delta) {
+  const list = visibleStories();
+  const next = pos + delta;
+  if (next < 0 || next >= list.length) return;
+  pos = next;
+  renderCurrent();
+}
+
+function attachSwipe(card) {
+  if (!card) return;
+  let startX = null;
+  let dx = 0;
+  card.addEventListener('pointerdown', e => {
+    startX = e.clientX;
+    dx = 0;
+    card.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if (startX === null) return;
+    dx = e.clientX - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 35}deg)`;
+  });
+  const finish = () => {
+    if (startX === null) return;
+    const d = dx;
+    startX = null;
+    card.classList.remove('dragging');
+    card.style.transform = '';
+    if (d < -60) go(1);
+    else if (d > 60) go(-1);
+  };
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+}
+
+function renderCurrent() {
+  const list = visibleStories();
+  if (!list.length) {
+    feedEl.innerHTML = '<div class="loading">😕 No stories in this category today.</div>';
+    return;
+  }
+  pos = Math.max(0, Math.min(pos, list.length - 1));
+  const dots = list.map((_, i) => `<span class="${i === pos ? 'on' : ''}"></span>`).join('');
+  feedEl.innerHTML = `<div class="deck">${cardHtml(list[pos], pos)}
+    <div class="controls">
+      <button class="navbtn" id="prevBtn" ${pos === 0 ? 'disabled' : ''}>← Prev</button>
+      <div class="counter">Story ${pos + 1} of ${list.length}<div class="dots">${dots}</div></div>
+      <button class="navbtn" id="nextBtn" ${pos === list.length - 1 ? 'disabled' : ''}>Next →</button>
+    </div>
+    <p class="hint">👉 Swipe left for next story · right for the previous one</p>
+  </div>`;
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (prevBtn) prevBtn.addEventListener('click', () => go(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => go(1));
+  attachSwipe(feedEl.querySelector('.card'));
+}
+
+function render(stories, note) {
+  allStories = stories;
+  pos = 0;
+  statusEl.textContent = note + ' · ' + stories.length + ' stories ready';
+  renderCurrent();
 }
 
 // Category filter buttons
@@ -173,11 +253,16 @@ document.querySelectorAll('[data-filter]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    const f = btn.dataset.filter;
-    document.querySelectorAll('.card').forEach(c => {
-      c.style.display = (f === 'all' || c.dataset.cat === f) ? 'block' : 'none';
-    });
+    currentFilter = btn.dataset.filter;
+    pos = 0;
+    renderCurrent();
   });
+});
+
+// Keyboard arrows also work on a laptop
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
 });
 
 (async () => {
