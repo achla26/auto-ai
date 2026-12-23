@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-23T22:12:00.135958+00:00",
+  "generated_at": "2026-12-23T22:12:48.942429+00:00",
   "note": "Real RSS khabar, simple lines me. Key mili lekin LLM jawab nahi de paya.",
-  "llm_status": "llm-failed",
+  "llm_status": "llm-failed: HTTP 404 model=gemini-1.5-flash: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"models/gemini-1.5-flash is not found for API version v1beta, or is not supporte",
   "stories": [
     {
       "title": "Casio says Yotpo breach exposed 1.35 million customer records",
