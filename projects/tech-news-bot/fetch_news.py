@@ -179,7 +179,7 @@ Rules (strict):
 {{"title": "story-like title, max 12 words",
   "lines": ["4 to 6 short simple-English sentences"],
   "lesson": "one simple takeaway line for the reader",
-  "words": [{{"word": "one new English word from the story", "meaning": "meaning in very simple words"}}]}}
+  "words": [{{"word": "one new English word from the story", "meaning": "meaning in very simple English words only"}}]}}
 Include 2 or 3 words in "words".
 
 Source: {item['source']}
