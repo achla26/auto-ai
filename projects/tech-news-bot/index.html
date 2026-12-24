@@ -40,8 +40,15 @@
   .dots span.on { background:#111827; }
   .hint { text-align:center; color:#9ca3af; font-size:13px; margin-top:14px; }
   footer { text-align:center; color:#9ca3af; padding-bottom:30px; font-size:13px; }
-  .freshbtn { margin-top:12px; background:#fff; border:1px solid #d1d5db; color:#111827; padding:9px 18px; border-radius:999px; font-size:14px; font-weight:650; cursor:pointer; }
+  .freshbtn { margin-top:0; background:#fff; border:1px solid #d1d5db; color:#111827; padding:9px 18px; border-radius:999px; font-size:14px; font-weight:650; cursor:pointer; }
   .freshbtn:disabled { opacity:.5; cursor:default; }
+  .headbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #panel { display:none; max-width:600px; margin:16px auto 0; padding:0 20px; }
+  #panel.open { display:block; }
+  .panelbox { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:18px; }
+  .panelbox h3 { margin:0 0 6px; font-size:15px; }
+  .daterow { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px 14px; margin-top:8px; font-size:15px; font-weight:600; color:#111827; cursor:pointer; font-family:inherit; }
+  .daterow span { color:#9ca3af; font-weight:500; font-size:13px; }
   .loading, .error { font-size:16px; color:#6b7280; padding:30px 4px; }
   .error { color:#b91c1c; }
 </style>
@@ -53,8 +60,15 @@
   <h1>Today's stories</h1>
   <div class="sub">Good morning · 5 stories · about 5 minutes</div>
   <div id="statusMsg">Loading real news…</div>
-  <button id="freshBtn" class="freshbtn" type="button">Fetch fresh news</button>
+  <div class="headbtns">
+    <button id="freshBtn" class="freshbtn" type="button">Fetch fresh news</button>
+    <button id="archiveBtn" class="freshbtn" type="button">Previous days</button>
+    <button id="savedBtn" class="freshbtn" type="button">Saved</button>
+    <button id="todayBtn" class="freshbtn" type="button" style="display:none">Today's stories</button>
+  </div>
 </header>
+
+<div id="panel"><div class="panelbox" id="panelBox"></div></div>
 
 <div class="chips">
   <button class="active" data-filter="all">All</button>
@@ -156,6 +170,36 @@ async function fromHn() {
   return { stories, note: 'Live test: real tech news from Hacker News' };
 }
 
+let viewMode = 'today';
+const SAVE_KEY = 'tech-stories-saved';
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; }
+}
+function persistSaved(list) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) {}
+  updateSavedLabel();
+}
+function isSaved(link) { return loadSaved().some(s => s.link === link); }
+function updateSavedLabel() {
+  const b = document.getElementById('savedBtn');
+  if (b) b.textContent = 'Saved (' + loadSaved().length + ')';
+}
+function toggleSave(s) {
+  let list = loadSaved();
+  if (isSaved(s.link)) {
+    list = list.filter(x => x.link !== s.link);
+  } else {
+    list.unshift({ ...s, savedDate: new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' }) });
+  }
+  persistSaved(list);
+  if (viewMode === 'saved') allStories = loadSaved();
+  renderCurrent();
+}
+function toggleSaveByLink(link) {
+  const found = allStories.find(s => s.link === link) || loadSaved().find(s => s.link === link);
+  if (found) toggleSave(found);
+}
+
 let allStories = [];
 let currentFilter = 'all';
 let pos = 0;
@@ -169,7 +213,9 @@ function cardHtml(s, i) {
   const lesson = s.lesson ? `<div class="lesson"><span class="lesson-label">Key takeaway</span><span class="lesson-text">${esc(s.lesson)}</span></div>` : '';
   const words = (s.words && s.words.length)
     ? `<div class="words">New words: ${s.words.map(w => `<b>${esc(w.word)}</b> = ${esc(w.meaning)}`).join(' · ')}</div>` : '';
-  const simpler = `<div class="simpler">In simple words: ${esc((s.lines && s.lines[0]) || s.title)}<br><small>(The even-simpler version comes in Phase 3 — the LLM writes it.)</small></div>`;
+  const simpler = s.simple ? `<div class="simpler">In simple words: ${esc(s.simple)}</div>` : '';
+  const simpleBtn = s.simple ? `<button onclick="this.closest('.card').querySelector('.simpler').style.display='block'">Explain simply</button>` : '';
+  const saveBtn = `<button data-save-link="${esc(s.link)}">${isSaved(s.link) ? 'Saved' : 'Save'}</button>`;
   return `<section class="card" data-cat="${esc(s.category || 'ai')}">
       <div class="tag">${esc(CAT_LABEL[s.category] || 'AI')}${s.region === 'NZ' ? ' · NZ' : s.region === 'AU' ? ' · AU' : ''}</div>
       <h2>${esc(s.title)}</h2>
@@ -180,7 +226,8 @@ function cardHtml(s, i) {
       ${simpler}
       <div class="row">
         <a class="primary" href="${esc(s.link)}" target="_blank" rel="noopener">Read full story</a>
-        <button onclick="this.closest('.card').querySelector('.simpler').style.display='block'">Explain simply</button>
+        ${simpleBtn}
+        ${saveBtn}
       </div>
     </section>`;
 }
@@ -241,11 +288,18 @@ function renderCurrent() {
   if (prevBtn) prevBtn.addEventListener('click', () => go(-1));
   if (nextBtn) nextBtn.addEventListener('click', () => go(1));
   attachSwipe(feedEl.querySelector('.card'));
+  feedEl.querySelectorAll('[data-save-link]').forEach(btn => btn.addEventListener('click', () => toggleSaveByLink(btn.dataset.saveLink)));
 }
 
-function render(stories, note) {
+function render(stories, note, mode = 'today') {
+  viewMode = mode;
   allStories = stories;
   pos = 0;
+  currentFilter = 'all';
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  const todayBtn = document.getElementById('todayBtn');
+  if (todayBtn) todayBtn.style.display = mode === 'today' ? 'none' : '';
+  closePanel();
   statusEl.textContent = note + ' · ' + stories.length + ' stories ready';
   renderCurrent();
 }
@@ -266,6 +320,60 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
 });
+
+
+const panelEl = document.getElementById('panel');
+const panelBox = document.getElementById('panelBox');
+function closePanel() { if (panelEl) panelEl.classList.remove('open'); }
+function openPanel(html) { panelBox.innerHTML = html; panelEl.classList.add('open'); }
+function niceDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return isNaN(d) ? dateStr : d.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+async function loadArchiveDate(dateStr) {
+  const r = await fetch('data/archive/' + dateStr + '.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error('archive day not found');
+  const data = await r.json();
+  closePanel();
+  render(data.stories || [], 'Archive · ' + niceDate(dateStr), 'archive');
+}
+
+const archiveBtn = document.getElementById('archiveBtn');
+if (archiveBtn) archiveBtn.addEventListener('click', async () => {
+  openPanel('<h3>Previous days</h3><p class="hint" style="text-align:left;margin:4px 0 0">Loading…</p>');
+  try {
+    const r = await fetch('data/archive/index.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no archive index');
+    const entries = await r.json();
+    if (!entries.length) throw new Error('archive index empty');
+    openPanel('<h3>Previous days</h3>' + entries.map(e => `<button class="daterow" data-date="${esc(e.date)}">${esc(niceDate(e.date))}<span>${esc(e.stories)} stories</span></button>`).join(''));
+    panelBox.querySelectorAll('[data-date]').forEach(btn => btn.addEventListener('click', () => loadArchiveDate(btn.dataset.date).catch(() => { statusEl.textContent = 'That day could not be loaded.'; })));
+  } catch (e) {
+    openPanel('<h3>Previous days</h3><p class="hint" style="text-align:left;margin:4px 0 0">No previous days saved yet — the archive starts today.</p>');
+  }
+});
+
+const savedBtn = document.getElementById('savedBtn');
+if (savedBtn) savedBtn.addEventListener('click', () => {
+  const saved = loadSaved();
+  if (!saved.length) {
+    openPanel('<h3>Saved stories</h3><p class="hint" style="text-align:left;margin:4px 0 0">Nothing saved yet. Tap Save on any story to keep it here.</p>');
+    return;
+  }
+  closePanel();
+  render(saved, 'Saved stories', 'saved');
+});
+
+const todayBtn = document.getElementById('todayBtn');
+if (todayBtn) todayBtn.addEventListener('click', async () => {
+  closePanel();
+  try {
+    const { stories, note } = await fromNewsJson();
+    render(stories, note, 'today');
+  } catch (e) { statusEl.textContent = 'Todays stories could not be loaded.'; }
+});
+updateSavedLabel();
 
 // Fresh button: fetch live stories right now (no LLM call, the
 // morning stories with lessons stay one refresh away in the file).
