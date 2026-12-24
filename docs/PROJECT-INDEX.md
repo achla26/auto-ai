@@ -6,7 +6,7 @@ and add/update a row whenever you create or materially change a project.
 
 | Project | Description | Folder | Status |
 |---|---|---|---|
-| [tech-news-bot](projects/tech-news-bot/) | Roz 5 real tech/cyber kahaniyan simple dashboard pe — chhoti story, seekh, naye words | `projects/tech-news-bot/` | in-progress (Phase 3 ready, free LLM key baaki) |
+| [tech-news-bot](../projects/tech-news-bot/) | Daily dashboard of 5 real Cyber/AI/Data stories rewritten in simple English — learn tech while building a reading habit | `projects/tech-news-bot/` | active — live at achla26.github.io/auto-ai |
 
 ## How to add a project
 
