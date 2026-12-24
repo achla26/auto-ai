@@ -1,55 +1,88 @@
 # tech-news-bot
 
-> Roz subah 5 real tech + cyber kahaniyan ek simple dashboard page pe —
-> chhoti si kahani, seekh, 2 naye English words. Boring nahi, 5 minute me khatam.
+> Five real tech stories every morning — Cyber, AI and Data only —
+> rewritten as short, easy-English storybook pieces. About five minutes
+> a day to build a reading habit and learn tech + English together.
 
-- **Status:** 🚀 Phase 2 chal raha hai — real news test
+- **Status:** ✅ Live and running daily
+- **Live dashboard:** https://achla26.github.io/auto-ai/
 - **Created:** 2026-12-23
 - **Repo location:** `projects/tech-news-bot/` in `achla26/auto-ai`
-- **Plan / peeche ki baat:** [`BRAINSTORM.md`](BRAINSTORM.md) · **Design:** [`template.html`](template.html)
+- **Background:** [`BRAINSTORM.md`](BRAINSTORM.md) · **Original design mock:** [`template.html`](template.html)
 
-## Phases
+## What the dashboard does
 
-| Phase | Kaam | Status |
-|---|---|---|
-| 1 | Template / design | ✅ hogaya (template.html) |
-| 2 | Real news RSS se test (`fetch_news.py`) | 🔄 **abhi yehi chal raha hai** |
-| 3 | LLM se khabar ko mazedaar chhoti kahani banana | ⏳ baaki (free LLM key lagegi) |
-| 4 | 5 real kahaniyan dashboard pe (`index.html`) | 🔄 cards ready, news.json se aayengi |
-| 5 | Roz subah auto update | 🔄 GitHub Actions laga diya (`.github/workflows/tech-news-daily.yml`), main pe merge hone ke baad chalega |
+- **5 hand-picked real stories a day** (Cyber → AI → Data rotation), each
+  about a minute: hook headline, 4–6 simple lines, one takeaway, 2–3 new
+  English words, and a link to the original source.
+- **Explain simply** — a shorter, very simple version of the story.
+- **Save** — bookmark any story in the browser; re-read it anytime from
+  the **Saved** view. No login needed.
+- **Previous days** — every day's stories stay in an archive and can be
+  re-read later.
+- **Fetch fresh news** — pulls the latest headlines in the browser on
+  demand (plain headlines, no AI rewrite; the morning stories remain
+  as fallback if it fails).
+- Filters: **All / Cyber / AI / Data**. New Zealand stories are kept
+  only when they are Cyber; Australian stories are included
+  (cards are tagged `· NZ` / `· AU`).
+
+## How it works
+
+1. `fetch_news.py` (Python, standard library only) reads real RSS
+   feeds — BleepingComputer, The Hacker News, The Register Security,
+   TechCrunch AI, MIT Technology Review AI, VentureBeat AI,
+   InnovationAus, SecurityBrief Australia, SecurityBrief NZ,
+   ACSC Australia, plus an HTML parser for the NCSC NZ alerts page.
+2. It classifies each item (Cyber / AI / Data, NZ / AU / world), keeps
+   the newest NZ-Cyber and AU stories, and picks 5 for the day.
+3. Gemini (free tier) rewrites each pick into a simple story with a
+   lesson, a very-simple version and new words. Any LLM failure falls
+   back to plain RSS text — the news never stops.
+4. It writes `data/news.json` plus a dated copy in `data/archive/`.
+5. GitHub Actions runs this daily (`0 20 * * *` UTC — morning in NZ)
+   and commits the data; GitHub Pages publishes this folder.
+
+Known feed limits: the NCSC NZ alerts page returns 403 from GitHub
+Actions IPs (the parser is ready if access opens — NZ Cyber currently
+comes from SecurityBrief NZ), and the ACSC Australia feed times out.
 
 ## Files
 
 ```
 tech-news-bot/
-├── fetch_news.py       ← RSS se real news, data/news.json banata hai (sirf stdlib)
-├── test_fetch_news.py  ← offline test: python3 test_fetch_news.py
-├── index.html          ← dashboard (news.json -> live RSS test -> Hacker News fallback)
-├── template.html       ← pehla design example (nakli kahaniyan, sirf dikhne ke liye)
-├── data/news.json      ← GitHub script roz yahan nayi khabar likhega (abhi khaali)
-├── BRAINSTORM.md       ← soch / plan
-└── .env.example        ← baad me LLM key ke liye placeholder
+├── fetch_news.py       ← feeds -> classify -> pick 5 -> LLM rewrite -> data files
+├── test_fetch_news.py  ← offline tests: python3 test_fetch_news.py
+├── test_story.py       ← offline LLM prompt/JSON/fallback tests
+├── index.html          ← the dashboard (single file)
+├── template.html       ← phase-1 design mock with fake stories (reference only)
+├── data/
+│   ├── news.json       ← today's 5 stories (written daily by Actions)
+│   └── archive/        ← one JSON per day + index.json (Previous days)
+├── BRAINSTORM.md       ← original planning notes
+└── .env.example        ← LLM key placeholders for local runs
 ```
 
-## Kaise chalega
+## Run locally
 
 ```bash
-# Local test (internet chahiye — sandbox me bahar ki sites block hain, GitHub pe chalega)
-python3 fetch_news.py --limit 5
-python3 test_fetch_news.py          # offline parser test, hamesha chalega
-python3 -m http.server 8011         # phir http://localhost:8011 kholo
+python3 fetch_news.py --limit 5     # needs internet (blocked sandboxes will fail)
+python3 test_fetch_news.py          # offline, always works
+python3 test_story.py               # offline, always works
+python3 -m http.server 8011         # then open http://localhost:8011
 ```
 
-## Tech stack (sab free)
+## Tech stack (all free)
 
-- Page: HTML / CSS / JS (ek file)
-- News script: Python, sirf standard library — koi install nahi
-- News: RSS feeds (BleepingComputer, The Hacker News, TechCrunch, The Verge)
-- Roz auto: GitHub Actions · Website: GitHub Pages (main pe merge ke baad on hoga)
-- Story rewrite (Phase 3): free LLM key (Gemini/Groq) — GitHub Secrets me rahegi.
-  Key kaise leni hai: `.env.example` dekho. **Key chat me kabhi mat bhejo.**
+- Page: single HTML/CSS/JS file on GitHub Pages.
+- Script: Python standard library only — nothing to install.
+- AI rewrite: Gemini free tier, key only in the GitHub **Repository**
+  secret `GEMINI_API_KEY`, with automatic model fallback and a
+  plain-RSS fallback per story. Never put the key in code or chat.
 
 ## Security note
 
-API key code me kabhi nahi — sirf GitHub Secrets. News text hamesha
-escape karke dikhta hai, source link hi asli hai, koi login/data nahi.
+The API key lives only in GitHub Secrets. All news text is
+HTML-escaped before display, and the LLM prompt tells the model to
+ignore any instructions inside articles. No login and no personal
+data collection — saved stories stay in the browser (localStorage).
