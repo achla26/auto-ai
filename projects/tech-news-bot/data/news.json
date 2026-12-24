@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T23:25:42.809917+00:00",
+  "generated_at": "2026-12-24T00:02:38.894485+00:00",
   "note": "Real news in LLM story style (Phase 3). Facts are taken only from the original article.",
   "llm_status": "llm-ok",
   "feeds_ok": {
@@ -19,62 +19,51 @@
   },
   "stories": [
     {
-      "title": "Why Bosses Do Not Trust People to Stop Online Tricks",
+      "title": "Bosses stop trusting people to catch fake emails",
       "source": "SecurityBrief NZ",
       "category": "cyber",
       "region": "NZ",
       "link": "https://securitybrief.co.nz/story/most-security-leaders-ditch-human-defence-against-phishing",
       "published": "Thu, 24 Dec 2026 06:30:00 +1300",
       "lines": [
-        "Bosses think it is too hard for people to stop every fake email.",
-        "A new report says only 5% of leaders trust human eyes the most.",
-        "Many workers skip safety rules because the rules are too slow.",
-        "Now, bosses want to use more technology (smart tools) to keep files safe.",
-        "This is because AI (smart computers) makes fake messages look very real."
+        "Many big companies used to ask workers to find fake emails.",
+        "Now, most bosses think people cannot catch every trick anymore.",
+        "Fake messages are getting harder to spot because they use AI [smart computer programs].",
+        "Many workers skip safety rules because the rules are too slow or hard.",
+        "Companies now want to use technology to stop these attacks instead."
       ],
-      "lesson": "It is hard to spot every trick, so we need smart tools to help us.",
+      "lesson": "Be very careful with messages because even smart people can be tricked.",
+      "simple": "Bosses do not think people can stop all fake emails. They want to use technology to help. This is because computers are making fake messages look very real.",
       "words": [
         {
-          "word": "Phishing",
-          "meaning": "sending fake emails to trick people and steal information"
+          "word": "phishing",
+          "meaning": "sending fake messages to trick people and steal information"
         },
         {
-          "word": "Primary",
-          "meaning": "the most important or the main one"
+          "word": "complex",
+          "meaning": "something that is very hard to understand or do"
+        },
+        {
+          "word": "impersonate",
+          "meaning": "to pretend to be another person"
         }
       ],
       "mode": "llm"
     },
     {
-      "title": "Australian Government Websites Take a Holiday Break",
+      "title": "Australian agencies pause online services over holidays to thwart hackers",
       "source": "BleepingComputer",
       "category": "cyber",
       "region": "AU",
       "link": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers/",
       "published": "Wed, 23 Dec 2026 15:19:22 -0500",
       "lines": [
-        "Some government groups in Australia are turning off their websites for the holidays.",
-        "They will close these online systems from late December until early January.",
-        "This plan helps stop hackers (people who try to break into computers) while staff are away.",
-        "The agencies say there are no bad attacks happening right now.",
-        "They are just being very careful to keep information safe during Christmas."
+        "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]"
       ],
-      "lesson": "It is smart to be safe before a problem happens.",
-      "words": [
-        {
-          "word": "hackers",
-          "meaning": "people who use computers to steal or break things"
-        },
-        {
-          "word": "agencies",
-          "meaning": "groups that do special work for the government"
-        },
-        {
-          "word": "pause",
-          "meaning": "to stop something for a short time"
-        }
-      ],
-      "mode": "llm"
+      "lesson": "",
+      "simple": "",
+      "words": [],
+      "mode": "rss"
     },
     {
       "title": "Casio says Yotpo breach exposed 1.35 million customer records",
@@ -87,6 +76,7 @@
         "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]"
       ],
       "lesson": "",
+      "simple": "",
       "words": [],
       "mode": "rss"
     },
@@ -101,36 +91,27 @@
         "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X."
       ],
       "lesson": "",
+      "simple": "",
       "words": [],
       "mode": "rss"
     },
     {
-      "title": "A Smart Computer Tool Fixes Thousands of Flaws",
+      "title": "Anthropic Says Open-Source Maintainers Patched 21,337 Flaws Found by Its AI Scanner",
       "source": "The Hacker News",
       "category": "cyber",
       "region": "",
       "link": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
       "published": "Thu, 24 Dec 2026 01:06:16 +0530",
       "lines": [
-        "A smart computer tool is helping people fix thousands of mistakes in software.",
-        "This tool from Anthropic scans code to find flaws (weak spots).",
-        "People used the tool to fix 21,337 problems in their projects.",
-        "The tool even suggested how to fix the mistakes very quickly.",
-        "Most of the AI fixes worked better than the fixes made by humans.",
-        "This helps keep our computer programs safe and strong."
+        "Anthropic on Tuesday released an updated version of its OSS Scanner tool, stating open-source maintainers fixed 21,337 vulnerabilities reported using the opt-in vulnerability…",
+        "In total, OSS Scanner is estimated to have sent 85,077 vulnerability reports as of December 15, 2026.",
+        "Across all patches, the median time to fix was 6.6 days across all"
       ],
-      "lesson": "AI can help humans find and fix mistakes faster.",
-      "words": [
-        {
-          "word": "flaws",
-          "meaning": "weak spots or mistakes in something"
-        },
-        {
-          "word": "patched",
-          "meaning": "fixed a hole or a problem"
-        }
-      ],
-      "mode": "llm"
+      "lesson": "",
+      "simple": "",
+      "words": [],
+      "mode": "rss"
     }
-  ]
+  ],
+  "date": "2026-12-24"
 }
