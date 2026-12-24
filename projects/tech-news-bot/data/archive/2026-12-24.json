@@ -1,0 +1,150 @@
+{
+  "generated_at": "2026-12-24T00:05:13.093303+00:00",
+  "note": "Real news in LLM story style (Phase 3). Facts are taken only from the original article.",
+  "llm_status": "llm-ok",
+  "feeds_ok": {
+    "BleepingComputer": 15,
+    "The Hacker News": 50,
+    "The Register Security": 50,
+    "TechCrunch AI": 20,
+    "MIT Technology Review AI": 10,
+    "SecurityBrief NZ": 10,
+    "SecurityBrief Australia": 10
+  },
+  "feeds_failed": {
+    "VentureBeat AI": "HTTP Error 429: Too Many Requests",
+    "InnovationAus": "HTTP Error 403: Forbidden",
+    "NCSC NZ Alerts": "HTTP Error 403: Forbidden",
+    "ACSC Australia": "The read operation timed out"
+  },
+  "stories": [
+    {
+      "title": "Why Bosses Use Computers to Stop Fake Emails",
+      "source": "SecurityBrief NZ",
+      "category": "cyber",
+      "region": "NZ",
+      "link": "https://securitybrief.co.nz/story/most-security-leaders-ditch-human-defence-against-phishing",
+      "published": "Thu, 24 Dec 2026 06:30:00 +1300",
+      "lines": [
+        "A new report says bosses do not trust people to stop all fake messages.",
+        "These fake messages are called phishing (tricking people to get secrets).",
+        "Many workers skip safety rules because the rules are too hard or slow.",
+        "Now, AI (smart computer programs) makes these fake messages look very real.",
+        "Most leaders want to use technology to help catch these tricks."
+      ],
+      "lesson": "Computers and people must work together to stay safe online.",
+      "simple": "Bosses used to think workers could stop hackers alone. Now, hackers use AI to make very good fakes. Bosses want to use new tools to help workers stay safe.",
+      "words": [
+        {
+          "word": "phishing",
+          "meaning": "tricking people with fake emails to steal information"
+        },
+        {
+          "word": "complex",
+          "meaning": "something that is very hard to understand or do"
+        },
+        {
+          "word": "primary",
+          "meaning": "the most important or first thing"
+        }
+      ],
+      "mode": "llm"
+    },
+    {
+      "title": "Australian agencies pause online services over holidays to thwart hackers",
+      "source": "BleepingComputer",
+      "category": "cyber",
+      "region": "AU",
+      "link": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers/",
+      "published": "Wed, 23 Dec 2026 15:19:22 -0500",
+      "lines": [
+        "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]"
+      ],
+      "lesson": "",
+      "simple": "",
+      "words": [],
+      "mode": "rss"
+    },
+    {
+      "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+      "source": "BleepingComputer",
+      "category": "cyber",
+      "region": "",
+      "link": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/",
+      "published": "Wed, 23 Dec 2026 15:56:29 -0500",
+      "lines": [
+        "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]"
+      ],
+      "lesson": "",
+      "simple": "",
+      "words": [],
+      "mode": "rss"
+    },
+    {
+      "title": "Sam Altman Wants a New Government Group to Keep AI Safe",
+      "source": "TechCrunch AI",
+      "category": "ai",
+      "region": "",
+      "link": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+      "published": "Wed, 23 Dec 2026 22:19:38 +0000",
+      "lines": [
+        "Sam Altman is the leader of a famous AI company called OpenAI.",
+        "He says that AI is now smarter than people in some important ways.",
+        "Because of this, he wants the government to start a new agency [a special group of workers].",
+        "This agency would watch the most powerful AI to make sure it does not cause harm.",
+        "Sam believes we need rules so that people stay in control of the future."
+      ],
+      "lesson": "Rules help make sure that new technology is safe for everyone.",
+      "simple": "A leader named Sam Altman wants the government to watch AI. He thinks AI is very smart and needs safety rules. These rules will help keep people in charge.",
+      "words": [
+        {
+          "word": "agency",
+          "meaning": "a special group of people who do a job for the government"
+        },
+        {
+          "word": "harm",
+          "meaning": "hurt or damage to a person or thing"
+        },
+        {
+          "word": "limit",
+          "meaning": "a rule that says how much of something is okay"
+        }
+      ],
+      "mode": "llm"
+    },
+    {
+      "title": "A Smart AI Tool Finds 21,337 Software Flaws",
+      "source": "The Hacker News",
+      "category": "cyber",
+      "region": "",
+      "link": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
+      "published": "Thu, 24 Dec 2026 01:06:16 +0530",
+      "lines": [
+        "A smart computer tool is helping to keep our software safe.",
+        "Anthropic made a scanner that finds flaws [weak spots] in free software.",
+        "Since October 2026, workers have fixed 21,337 of these mistakes.",
+        "The scanner is very fast and usually fixes problems in about six days.",
+        "The AI was very good and made fewer new mistakes than humans.",
+        "This helps stop bad people from attacking our computers."
+      ],
+      "lesson": "Computers and humans can work together to stay safe.",
+      "simple": "An AI tool found many mistakes in computer code. People used the tool to fix over 21,000 problems. This makes the internet safer for everyone.",
+      "words": [
+        {
+          "word": "flaws",
+          "meaning": "mistakes or weak spots"
+        },
+        {
+          "word": "patched",
+          "meaning": "fixed a hole or a mistake in code"
+        },
+        {
+          "word": "scanner",
+          "meaning": "a tool that looks at something carefully to find things"
+        }
+      ],
+      "mode": "llm"
+    }
+  ],
+  "date": "2026-12-24"
+}
