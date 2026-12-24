@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 FEEDS = [
     # (name, RSS url, category hint, region hint) — region "" means global.
@@ -342,6 +343,7 @@ Rules (strict):
 {{"title": "story-like title, max 12 words",
   "lines": ["4 to 6 short simple-English sentences"],
   "lesson": "one simple takeaway line for the reader",
+  "simple": "2 or 3 very simple sentences explaining the story in beginner English with everyday words",
   "words": [{{"word": "one new English word from the story", "meaning": "meaning in very simple English words only"}}]}}
 Include 2 or 3 words in "words".
 
@@ -458,14 +460,15 @@ def parse_story_json(text: str, fallback_title: str) -> dict:
             words.append({"word": clean_text(str(w["word"]))[:40],
                           "meaning": clean_text(str(w.get("meaning", "")))[:80]})
     return {"title": title, "lines": lines[:6],
-            "lesson": clean_text(str(data.get("lesson") or ""))[:220], "words": words}
+            "lesson": clean_text(str(data.get("lesson") or ""))[:220],
+            "simple": clean_text(str(data.get("simple") or ""))[:400], "words": words}
 
 
 def enrich_story(item: dict, llm_caller=call_llm) -> dict:
     """One news item -> story dict. With LLM: fun story, otherwise simple fallback."""
     fallback = {"title": item["title"],
                 "lines": short_lines(item["summary"]) or short_lines(item["title"]),
-                "lesson": "", "words": [], "mode": "rss", "llm_error": ""}
+                "lesson": "", "simple": "", "words": [], "mode": "rss", "llm_error": ""}
     if not has_llm_key():
         return fallback
     try:
@@ -532,6 +535,7 @@ def main() -> int:
             "published": it["published"],
             "lines": story["lines"],
             "lesson": story["lesson"],
+            "simple": story.get("simple", ""),
             "words": story["words"],
             "mode": story["mode"],
             "llm_error": story.get("llm_error", ""),  # kept only for the status below, removed before writing output
@@ -559,7 +563,26 @@ def main() -> int:
         "feeds_failed": feeds_failed,
         "stories": stories,
     }
+    local_today = datetime.now(ZoneInfo("Pacific/Auckland")).date().isoformat()
+    payload["date"] = local_today
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Keep a copy of each day so previous days stay on the dashboard.
+    archive_dir = out_path.parent / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    (archive_dir / f"{local_today}.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    archive_index = archive_dir / "index.json"
+    entries: dict[str, dict] = {}
+    if archive_index.exists():
+        try:
+            entries = {e["date"]: e for e in json.loads(archive_index.read_text(encoding="utf-8"))}
+        except Exception:
+            entries = {}
+    entries[local_today] = {"date": local_today, "stories": len(stories)}
+    archive_index.write_text(
+        json.dumps(sorted(entries.values(), key=lambda e: e["date"], reverse=True)[:120],
+                   ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Done: {len(stories)} stories -> {out_path}")
     return 0
 
